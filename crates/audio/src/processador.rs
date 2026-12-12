@@ -67,7 +67,8 @@ impl Processador {
         if self.quadro.len() < AMOSTRAS_POR_QUADRO {
             return;
         }
-        let energia: f32 = self.quadro.iter().map(|x| x * x).sum::<f32>() / AMOSTRAS_POR_QUADRO as f32;
+        let energia: f32 =
+            self.quadro.iter().map(|x| x * x).sum::<f32>() / AMOSTRAS_POR_QUADRO as f32;
         let db = 10.0 * energia.max(1e-12).log10();
         let chance_voz = self.ruido.as_mut().map(|r| {
             // O RNNoise trabalha na escala de 16 bits.
@@ -128,6 +129,9 @@ mod tests {
         let mut p = Processador::new(48_000, true);
         let mut v = Vec::new();
         p.alimentar(&seno(48_000, 300.0, 0.3, 0.2), |q| v.push(q));
-        assert!(v.iter().all(|q| q.chance_voz.is_some_and(|c| (0.0..=1.0).contains(&c))));
+        assert!(
+            v.iter()
+                .all(|q| q.chance_voz.is_some_and(|c| (0.0..=1.0).contains(&c)))
+        );
     }
 }

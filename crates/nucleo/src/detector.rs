@@ -17,7 +17,11 @@ pub struct AjustesVoz {
 
 impl Default for AjustesVoz {
     fn default() -> Self {
-        Self { limite_db: -38.0, segurar_ms: 400, filtro: true }
+        Self {
+            limite_db: -38.0,
+            segurar_ms: 400,
+            filtro: true,
+        }
     }
 }
 
@@ -90,7 +94,11 @@ impl DetectorVoz {
         let parece_voz = match chance_voz {
             Some(c) if self.ajustes.filtro => {
                 self.chance_media += PESO_CHANCE * (c - self.chance_media);
-                let minimo = if self.ativo { CHANCE_PARA_MANTER } else { CHANCE_PARA_ABRIR };
+                let minimo = if self.ativo {
+                    CHANCE_PARA_MANTER
+                } else {
+                    CHANCE_PARA_ABRIR
+                };
                 self.chance_media >= minimo
             }
             _ => true,

@@ -2,12 +2,25 @@
 
 use crate::config::Config;
 use std::collections::VecDeque;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Instant;
 
 /// Quantas colunas o medidor mostra (uma a cada 150 ms).
 pub const COLUNAS_MEDIDOR: usize = 12;
+
+/// A tecla do LoL em uso, fora de qualquer cadeado: o gancho de pânico lê
+/// daqui sem risco de travar num `Mutex` que a thread em pânico segura.
+static TECLA_LOL: AtomicU64 = AtomicU64::new(0);
+
+pub fn guardar_tecla_lol(t: teclas::Tecla) {
+    TECLA_LOL.store(t.para_u64(), Ordering::Relaxed);
+}
+
+pub fn tecla_lol_atual() -> Option<teclas::Tecla> {
+    teclas::Tecla::de_u64(TECLA_LOL.load(Ordering::Relaxed))
+}
 
 /// Qual tecla está sendo escolhida.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -91,8 +104,12 @@ impl std::fmt::Debug for Estado {
 
 impl Estado {
     pub fn new(config: Config, comandos: Sender<Comando>) -> Self {
+        guardar_tecla_lol(config.tecla_lol);
         Self {
-            dados: Arc::new(Mutex::new(Dados { config, vivo: Vivo::default() })),
+            dados: Arc::new(Mutex::new(Dados {
+                config,
+                vivo: Vivo::default(),
+            })),
             comandos,
             acordar_motor: Arc::default(),
             ui: Arc::default(),

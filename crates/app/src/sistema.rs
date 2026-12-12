@@ -44,7 +44,11 @@ mod imp {
             }
             let janela = FindWindowW(w(crate::bandeja::CLASSE).as_ptr(), null());
             if !janela.is_null() {
-                let pedido = if sair { crate::bandeja::WM_SAIR } else { crate::bandeja::WM_ABRIR };
+                let pedido = if sair {
+                    crate::bandeja::WM_SAIR
+                } else {
+                    crate::bandeja::WM_ABRIR
+                };
                 PostMessageW(janela, pedido, 0, 0);
             }
             false
@@ -93,7 +97,9 @@ mod imp {
     pub fn area_livre() -> Option<Area> {
         let mut r = RECT::default();
         // SAFETY: `r` recebe a área de trabalho.
-        let ok = unsafe { SystemParametersInfoW(SPI_GETWORKAREA, 0, (&mut r as *mut RECT).cast(), 0) } != 0;
+        let ok =
+            unsafe { SystemParametersInfoW(SPI_GETWORKAREA, 0, (&mut r as *mut RECT).cast(), 0) }
+                != 0;
         ok.then(|| Area {
             x: r.left as f32,
             y: r.top as f32,
@@ -127,7 +133,9 @@ mod imp {
     /// Cantos redondos de verdade no Windows 11 (no 10, nada muda).
     pub fn arredondar_janela(cc: &eframe::CreationContext<'_>) {
         use raw_window_handle::{HasWindowHandle, RawWindowHandle};
-        use windows_sys::Win32::Graphics::Dwm::{DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND, DwmSetWindowAttribute};
+        use windows_sys::Win32::Graphics::Dwm::{
+            DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND, DwmSetWindowAttribute,
+        };
         let Ok(h) = cc.window_handle() else { return };
         if let RawWindowHandle::Win32(w) = h.as_raw() {
             let pref = DWMWCP_ROUND;

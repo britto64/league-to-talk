@@ -3,7 +3,7 @@
 
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
-use teclas::{EventoTecla, Escuta, Tecla, enviar, esperar};
+use teclas::{Escuta, EventoTecla, Tecla, enviar, esperar};
 
 fn main() {
     let (tx, rx) = mpsc::channel();
@@ -22,8 +22,16 @@ fn main() {
     let _acordador = rx_pronto.recv().unwrap();
     std::thread::sleep(Duration::from_millis(200));
 
-    let v = Tecla::Teclado { scan: 0x2F, estendida: false, vk: 0x56 };
-    let seta = Tecla::Teclado { scan: 0x48, estendida: true, vk: 0x26 };
+    let v = Tecla::Teclado {
+        scan: 0x2F,
+        estendida: false,
+        vk: 0x56,
+    };
+    let seta = Tecla::Teclado {
+        scan: 0x48,
+        estendida: true,
+        vk: 0x26,
+    };
     let roteiro = [
         (Tecla::F13, true),
         (Tecla::F13, false),
@@ -40,14 +48,17 @@ fn main() {
     for (tecla, apertar) in roteiro {
         let enviado = Instant::now();
         let aceito = enviar(tecla, apertar);
-        let esperado = if apertar { EventoTecla::Desceu(tecla) } else { EventoTecla::Subiu(tecla) };
+        let esperado = if apertar {
+            EventoTecla::Desceu(tecla)
+        } else {
+            EventoTecla::Subiu(tecla)
+        };
         let recebido = rx.recv_timeout(Duration::from_millis(500));
         let ok = match recebido {
             Ok((quando, ev)) => {
                 let igual = match (ev, esperado) {
-                    (EventoTecla::Desceu(a), EventoTecla::Desceu(b)) | (EventoTecla::Subiu(a), EventoTecla::Subiu(b)) => {
-                        a.mesma(&b)
-                    }
+                    (EventoTecla::Desceu(a), EventoTecla::Desceu(b))
+                    | (EventoTecla::Subiu(a), EventoTecla::Subiu(b)) => a.mesma(&b),
                     _ => false,
                 };
                 println!(
@@ -60,7 +71,11 @@ fn main() {
                 igual
             }
             Err(_) => {
-                println!("ERRO {:<8} {:<6} enviado={aceito} nada recebido", tecla.nome(), if apertar { "desce" } else { "sobe" });
+                println!(
+                    "ERRO {:<8} {:<6} enviado={aceito} nada recebido",
+                    tecla.nome(),
+                    if apertar { "desce" } else { "sobe" }
+                );
                 false
             }
         };

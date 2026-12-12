@@ -5,7 +5,14 @@ fn ms(v: u64) -> Duration {
 }
 
 fn motor(modo: Modo) -> Motor {
-    let mut m = Motor::new(modo, true, AjustesVoz { filtro: false, ..AjustesVoz::default() });
+    let mut m = Motor::new(
+        modo,
+        true,
+        AjustesVoz {
+            filtro: false,
+            ..AjustesVoz::default()
+        },
+    );
     // Começa com o LoL na frente; os testes de foco mudam isso.
     let _ = m.foco_lol(true);
     m
@@ -114,7 +121,14 @@ fn voz_ignora_estalo_curto() {
 
 #[test]
 fn voz_com_filtro_ignora_barulho_que_nao_e_voz() {
-    let mut m = Motor::new(Modo::Voz, false, AjustesVoz { filtro: true, ..AjustesVoz::default() });
+    let mut m = Motor::new(
+        Modo::Voz,
+        false,
+        AjustesVoz {
+            filtro: true,
+            ..AjustesVoz::default()
+        },
+    );
     for t in (0..200).step_by(10) {
         assert_eq!(m.nivel(-10.0, Some(0.05), ms(t)), None);
     }
@@ -122,7 +136,9 @@ fn voz_com_filtro_ignora_barulho_que_nao_e_voz() {
     assert_eq!(m.nivel(-10.0, Some(0.95), ms(200)), None);
     assert_eq!(m.nivel(-10.0, Some(0.05), ms(210)), None);
     // Voz de verdade: vários quadros seguidos com chance alta.
-    let abriu = (220..400).step_by(10).find(|&t| m.nivel(-10.0, Some(0.95), ms(t)) == Some(Acao::Apertar));
+    let abriu = (220..400)
+        .step_by(10)
+        .find(|&t| m.nivel(-10.0, Some(0.95), ms(t)) == Some(Acao::Apertar));
     assert!(abriu.is_some_and(|t| t <= 280), "abriu em {abriu:?}");
     // Já falando, um quadro com chance baixa não derruba.
     assert_eq!(m.nivel(-10.0, Some(0.1), ms(400)), None);
@@ -154,10 +170,11 @@ fn voz_fecha_se_o_microfone_parar_de_mandar_audio() {
 fn teste_de_atalho_aperta_fora_do_jogo_e_solta() {
     let mut m = Motor::new(Modo::Alternar, true, AjustesVoz::default());
     m.agendar_teste(ms(0));
-    assert_eq!(m.tique(ms(2_990)), None);
-    assert_eq!(m.tique(ms(3_000)), Some(Acao::Apertar));
-    assert_eq!(m.tique(ms(3_200)), None);
-    assert_eq!(m.tique(ms(3_400)), Some(Acao::Soltar));
+    let espera = ESPERA_TESTE.as_millis() as u64;
+    assert_eq!(m.tique(ms(espera - 10)), None);
+    assert_eq!(m.tique(ms(espera)), Some(Acao::Apertar));
+    assert_eq!(m.tique(ms(espera + 200)), None);
+    assert_eq!(m.tique(ms(espera + 400)), Some(Acao::Soltar));
     assert!(!m.teste_agendado());
 }
 

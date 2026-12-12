@@ -28,7 +28,7 @@ fn main() {
 
     let (tx, rx) = mpsc::channel();
     let estado = Estado::new(config, tx);
-    soltar_no_panico(&estado);
+    soltar_no_panico();
     let estado_motor = estado.clone();
     let motor = std::thread::Builder::new()
         .name("motor".into())
@@ -44,12 +44,13 @@ fn main() {
 
 /// Se algo der muito errado, a tecla do LoL não pode ficar presa: o LoL
 /// continuaria transmitindo a sua voz. O gancho roda antes do programa abortar.
-fn soltar_no_panico(estado: &Estado) {
-    let estado = estado.clone();
+/// Não pega cadeado nenhum: a thread em pânico pode estar segurando um.
+fn soltar_no_panico() {
     let anterior = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
-        let tecla = estado.dados().config.tecla_lol;
-        teclas::enviar(tecla, false);
+        if let Some(tecla) = estado::tecla_lol_atual() {
+            teclas::enviar(tecla, false);
+        }
         anterior(info);
     }));
 }

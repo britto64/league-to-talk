@@ -65,7 +65,9 @@ impl Config {
 
     /// Grava num arquivo temporário e troca, para nunca deixar meio arquivo.
     pub fn salvar(&self) {
-        let (Some(dir), Some(alvo)) = (pasta(), arquivo()) else { return };
+        let (Some(dir), Some(alvo)) = (pasta(), arquivo()) else {
+            return;
+        };
         let _ = std::fs::create_dir_all(&dir);
         let tmp = dir.join("config.json.tmp");
         if let Ok(txt) = serde_json::to_string_pretty(self)
@@ -82,7 +84,11 @@ mod tests {
 
     #[test]
     fn ida_e_volta() {
-        let c = Config { modo: Modo::Voz, microfone: Some("Headset".into()), ..Config::default() };
+        let c = Config {
+            modo: Modo::Voz,
+            microfone: Some("Headset".into()),
+            ..Config::default()
+        };
         let t = serde_json::to_string(&c).unwrap();
         assert_eq!(serde_json::from_str::<Config>(&t).unwrap(), c);
     }
@@ -100,7 +106,10 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("vozlol-teste-{}", std::process::id()));
         // SAFETY: teste de thread única para variáveis de ambiente.
         unsafe { std::env::set_var("VOZLOL_PASTA", &dir) };
-        let c = Config { som: false, ..Config::default() };
+        let c = Config {
+            som: false,
+            ..Config::default()
+        };
         c.salvar();
         assert_eq!(Config::carregar(), c);
         let _ = std::fs::remove_dir_all(dir);

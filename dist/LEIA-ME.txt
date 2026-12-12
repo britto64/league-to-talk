@@ -1,0 +1,62 @@
+VOZ LOL
+=======
+
+O chat de voz do LoL só tem "apertar para falar". O Voz LoL aperta essa
+tecla por você: liga e desliga com um toque, segura para calar, deixa aberto
+o tempo todo ou abre sozinho quando você fala.
+
+Não precisa instalar. É só abrir o voz-lol.exe. Ele fica perto do relógio,
+na bandeja do Windows.
+
+
+COMO LIGAR (uma vez só)
+-----------------------
+
+1. Abra o voz-lol.exe. A janela aparece perto do relógio.
+2. No Voz LoL, aperte o botão ▶ (do lado do F13). Você tem 5 segundos.
+3. Volte para o LoL, abra Configurações > Atalhos (ou Som), ache o "apertar
+   para falar" do chat de voz e clique no campo do atalho. Quando os
+   5 segundos acabarem, o Voz LoL "aperta" a F13 e o LoL grava esse atalho.
+   A F13 não existe no seu teclado, então nunca vai atrapalhar no jogo.
+   (Se o LoL não aceitar a F13: clique na pílula "F13" no Voz LoL, aperte
+   outra tecla que você nunca usa e repita os passos 2 e 3.)
+4. No Voz LoL, a pílula "Mouse 4" é a SUA tecla, a que você aperta de verdade.
+   Clique nela e aperte a tecla ou o botão do mouse que quiser.
+
+
+OS QUATRO MODOS
+---------------
+
+Liga e desliga     um toque abre o microfone, outro toque fecha.
+Segura p/ calar    o microfone fica aberto; segurando a sua tecla, ele fecha.
+Sempre aberto      aberto o tempo todo; a sua tecla liga e desliga o mudo.
+Pela voz           abre quando você fala. Arraste a linha do medidor até
+                   logo abaixo do volume da sua voz. "Filtro" ignora teclado
+                   e mouse. Segurar a sua tecla também cala.
+
+"Só no LoL" (ligado): a tecla só é apertada com a partida na frente.
+"Som": bipe curto ao abrir e fechar pela sua tecla.
+"Iniciar": abre junto com o Windows, já na bandeja.
+
+Clique no ícone da bandeja para abrir ou fechar a janela. Botão direito:
+trocar de modo ou sair.
+
+
+SE ALGO DER ERRADO
+------------------
+
+- "Microfone bloqueado": clique no aviso. Ele abre a configuração do Windows;
+  ligue "Permitir que aplicativos da área de trabalho acessem o microfone".
+- "O Windows bloqueou a tecla": o LoL está aberto como administrador. Abra
+  o Voz LoL como administrador também (botão direito > Executar como
+  administrador).
+- O Windows Defender ou o SmartScreen avisaram: o programa não tem
+  assinatura digital (ela é paga). Ele não usa internet, não instala nada e
+  não pede administrador.
+
+O Voz LoL não mexe no jogo: não lê a memória do LoL nem desenha por cima
+dele. Ele só aperta a tecla que você ligou no "apertar para falar". Mesmo
+assim, a Riot não dá garantia para programas de terceiros. Use por sua conta.
+
+As configurações ficam em %APPDATA%\VozLoL\config.json.
+Para fechar de vez: botão direito no ícone > Sair.

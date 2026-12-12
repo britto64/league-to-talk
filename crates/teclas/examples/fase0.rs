@@ -3,7 +3,7 @@
 
 use std::io::Write;
 use std::time::Instant;
-use teclas::{EventoTecla, Escuta, Tecla, enviar, esperar, lol_na_frente};
+use teclas::{Escuta, EventoTecla, Tecla, enviar, esperar, lol_na_frente};
 
 fn main() {
     let inicio = Instant::now();
@@ -27,7 +27,10 @@ fn main() {
     }))
     .expect("escuta");
     log("pronto".into());
-    let segundos: u64 = std::env::args().nth(1).and_then(|s| s.parse().ok()).unwrap_or(20);
+    let segundos: u64 = std::env::args()
+        .nth(1)
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(20);
     while inicio.elapsed().as_secs() < segundos && esperar(100) {
         escuta.conferir_registro();
     }

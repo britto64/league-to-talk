@@ -43,8 +43,8 @@ pub enum Acao {
 
 /// Tempo que a tecla fica apertada no teste "gravar o atalho no LoL".
 pub const DURACAO_TESTE: Duration = Duration::from_millis(400);
-/// Espera antes do teste, para dar tempo de clicar no campo do atalho no LoL.
-pub const ESPERA_TESTE: Duration = Duration::from_secs(3);
+/// Espera antes do teste: dá tempo de voltar ao LoL e clicar no campo do atalho.
+pub const ESPERA_TESTE: Duration = Duration::from_secs(5);
 
 /// A máquina de estados. `agora` é sempre o tempo desde o início do programa.
 #[derive(Debug)]
@@ -155,7 +155,7 @@ impl Motor {
         self.decidir_em(agora)
     }
 
-    /// Agenda o teste: espera 3 s e aperta a tecla do LoL por 400 ms,
+    /// Agenda o teste: espera 5 s e aperta a tecla do LoL por 400 ms,
     /// mesmo fora do jogo, para a pessoa gravar o atalho nas configurações do LoL.
     pub fn agendar_teste(&mut self, agora: Duration) {
         let inicio = agora + ESPERA_TESTE;
@@ -191,7 +191,11 @@ impl Motor {
             return None;
         }
         self.tecla_apertada = apertada;
-        Some(if apertada { Acao::Apertar } else { Acao::Soltar })
+        Some(if apertada {
+            Acao::Apertar
+        } else {
+            Acao::Soltar
+        })
     }
 }
 

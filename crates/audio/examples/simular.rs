@@ -8,8 +8,12 @@ use std::time::Duration;
 
 fn main() {
     let mut args = std::env::args().skip(1);
-    let caminho = args.next().expect("uso: simular arquivo.wav [limite_db] [sem-filtro]");
-    let limite_db: f32 = args.next().map_or(-38.0, |v| v.parse().expect("limite em dB"));
+    let caminho = args
+        .next()
+        .expect("uso: simular arquivo.wav [limite_db] [sem-filtro]");
+    let limite_db: f32 = args
+        .next()
+        .map_or(-38.0, |v| v.parse().expect("limite em dB"));
     let filtro = args.next().as_deref() != Some("sem-filtro");
 
     let mut leitor = hound::WavReader::open(&caminho).expect("abrir wav");
@@ -19,7 +23,10 @@ fn main() {
         hound::SampleFormat::Float => leitor.samples::<f32>().map(Result::unwrap).collect(),
         hound::SampleFormat::Int => {
             let max = (1_i64 << (spec.bits_per_sample - 1)) as f32;
-            leitor.samples::<i32>().map(|s| s.unwrap() as f32 / max).collect()
+            leitor
+                .samples::<i32>()
+                .map(|s| s.unwrap() as f32 / max)
+                .collect()
         }
     };
     let mono: Vec<f32> = amostras
@@ -27,7 +34,11 @@ fn main() {
         .map(|c| c.iter().sum::<f32>() / canais as f32)
         .collect();
 
-    let ajustes = AjustesVoz { limite_db, filtro, ..AjustesVoz::default() };
+    let ajustes = AjustesVoz {
+        limite_db,
+        filtro,
+        ..AjustesVoz::default()
+    };
     let mut motor = Motor::new(Modo::Voz, false, ajustes);
     let mut proc = Processador::new(spec.sample_rate, filtro);
     let mut t = Duration::ZERO;
@@ -45,7 +56,11 @@ fn main() {
             Some(Acao::Soltar) => {
                 let ini = aberto_desde.take().unwrap_or(t);
                 total_aberto += t - ini;
-                println!("  fala {:>6.2} s → {:>6.2} s", ini.as_secs_f32(), t.as_secs_f32());
+                println!(
+                    "  fala {:>6.2} s → {:>6.2} s",
+                    ini.as_secs_f32(),
+                    t.as_secs_f32()
+                );
             }
             None => {}
         }

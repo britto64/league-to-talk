@@ -15,7 +15,11 @@ pub enum EstadoIcone {
 }
 
 impl EstadoIcone {
-    pub const TODOS: [EstadoIcone; 3] = [EstadoIcone::Falando, EstadoIcone::Calado, EstadoIcone::Aviso];
+    pub const TODOS: [EstadoIcone; 3] = [
+        EstadoIcone::Falando,
+        EstadoIcone::Calado,
+        EstadoIcone::Aviso,
+    ];
 }
 
 const MIC: &str = include_str!("../../../assets/icones/microphone.svg");
@@ -38,7 +42,10 @@ pub fn svg(estado: EstadoIcone) -> String {
         EstadoIcone::Calado | EstadoIcone::Aviso => (tema::ESCURO, MIC_OFF),
     };
     let ponto = if estado == EstadoIcone::Aviso {
-        format!(r#"<circle cx="19.5" cy="4.5" r="4.5" fill="{}"/>"#, hex(tema::LARANJA))
+        format!(
+            r#"<circle cx="19.5" cy="4.5" r="4.5" fill="{}"/>"#,
+            hex(tema::LARANJA)
+        )
     } else {
         String::new()
     };
@@ -51,10 +58,15 @@ pub fn svg(estado: EstadoIcone) -> String {
 
 /// RGBA sem pré-multiplicar, `lado` × `lado`.
 pub fn rgba(estado: EstadoIcone, lado: u32) -> Vec<u8> {
-    let arvore = usvg::Tree::from_str(&svg(estado), &usvg::Options::default()).expect("svg do ícone");
+    let arvore =
+        usvg::Tree::from_str(&svg(estado), &usvg::Options::default()).expect("svg do ícone");
     let mut tela = tiny_skia::Pixmap::new(lado, lado).expect("tamanho do ícone");
     let escala = lado as f32 / 24.0;
-    resvg::render(&arvore, tiny_skia::Transform::from_scale(escala, escala), &mut tela.as_mut());
+    resvg::render(
+        &arvore,
+        tiny_skia::Transform::from_scale(escala, escala),
+        &mut tela.as_mut(),
+    );
     tela.pixels()
         .iter()
         .flat_map(|p| {
@@ -77,11 +89,23 @@ mod tests {
     fn cantos_transparentes_e_fundo_na_cor_certa() {
         for e in EstadoIcone::TODOS {
             let v = rgba(e, 32);
-            assert_eq!(px(&v, 32, 0, 31)[3], 0, "{e:?}: canto deveria ser transparente");
+            assert_eq!(
+                px(&v, 32, 0, 31)[3],
+                0,
+                "{e:?}: canto deveria ser transparente"
+            );
             // Logo abaixo do microfone, ainda dentro do círculo: cor de fundo.
             let p = px(&v, 32, 5, 16);
-            let esperado = if e == EstadoIcone::Falando { tema::ROXO } else { tema::ESCURO };
-            assert_eq!([p[0], p[1], p[2]], [esperado.r(), esperado.g(), esperado.b()], "{e:?}");
+            let esperado = if e == EstadoIcone::Falando {
+                tema::ROXO
+            } else {
+                tema::ESCURO
+            };
+            assert_eq!(
+                [p[0], p[1], p[2]],
+                [esperado.r(), esperado.g(), esperado.b()],
+                "{e:?}"
+            );
         }
     }
 
@@ -89,7 +113,10 @@ mod tests {
     fn aviso_tem_ponto_laranja() {
         let v = rgba(EstadoIcone::Aviso, 32);
         let p = px(&v, 32, 26, 6);
-        assert_eq!([p[0], p[1], p[2]], [tema::LARANJA.r(), tema::LARANJA.g(), tema::LARANJA.b()]);
+        assert_eq!(
+            [p[0], p[1], p[2]],
+            [tema::LARANJA.r(), tema::LARANJA.g(), tema::LARANJA.b()]
+        );
     }
 
     #[test]
@@ -98,5 +125,23 @@ mod tests {
         // Haste do microfone, no centro horizontal, embaixo.
         let branco = (36..52).any(|y| px(&v, 64, 32, y)[0] > 240 && px(&v, 64, 32, y)[2] > 240);
         assert!(branco);
+    }
+}
+
+/// Gera os PNGs do ícone do .exe: `VOZLOL_ICONE_SAIDA=pasta cargo test -p voz-lol -- --ignored gerar_pngs`.
+#[cfg(test)]
+mod gerar {
+    #[test]
+    #[ignore = "só para regerar assets/voz-lol.ico"]
+    fn gerar_pngs() {
+        let pasta = std::path::PathBuf::from(std::env::var("VOZLOL_ICONE_SAIDA").expect("pasta"));
+        for lado in [16u32, 20, 24, 32, 40, 48, 64, 128, 256] {
+            let rgba = super::rgba(super::EstadoIcone::Falando, lado);
+            let mut tela = resvg::tiny_skia::Pixmap::new(lado, lado).unwrap();
+            for (px, c) in tela.pixels_mut().iter_mut().zip(rgba.chunks(4)) {
+                *px = resvg::tiny_skia::ColorU8::from_rgba(c[0], c[1], c[2], c[3]).premultiply();
+            }
+            tela.save_png(pasta.join(format!("{lado}.png"))).unwrap();
+        }
     }
 }

@@ -1,4 +1,3 @@
-
 use std::cell::Cell;
 use std::ffi::c_void;
 use std::io::Write;
@@ -59,7 +58,12 @@ pub fn main() {
             inst,
             null(),
         );
-        let rid = [RAWINPUTDEVICE { usUsagePage: 1, usUsage: 6, dwFlags: 0, hwndTarget: hwnd }];
+        let rid = [RAWINPUTDEVICE {
+            usUsagePage: 1,
+            usUsage: 6,
+            dwFlags: 0,
+            hwndTarget: hwnd,
+        }];
         RegisterRawInputDevices(rid.as_ptr(), 1, size_of::<RAWINPUTDEVICE>() as u32);
         SetTimer(hwnd, 1, 10, None);
         log("pronto");
@@ -78,7 +82,11 @@ unsafe extern "system" fn proc_janela(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPAR
             let desceu = msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN;
             let repeticao = desceu && (lp >> 30) & 1 == 1;
             if !repeticao {
-                log(&format!("mensagem {} vk={:#04x} scan={scan:#04x}", if desceu { "DESCE" } else { "SOBE " }, wp));
+                log(&format!(
+                    "mensagem {} vk={:#04x} scan={scan:#04x}",
+                    if desceu { "DESCE" } else { "SOBE " },
+                    wp
+                ));
             }
             if wp as u32 == VK_F13 && APERTADA.get() != desceu {
                 APERTADA.set(desceu);
@@ -92,12 +100,23 @@ unsafe extern "system" fn proc_janela(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPAR
             let mut tam = size_of::<RAWINPUT>() as u32;
             // SAFETY: buffer do tamanho de RAWINPUT.
             let n = unsafe {
-                GetRawInputData(lp as HRAWINPUT, RID_INPUT, (&mut dado as *mut RAWINPUT).cast::<c_void>(), &mut tam, size_of::<RAWINPUTHEADER>() as u32)
+                GetRawInputData(
+                    lp as HRAWINPUT,
+                    RID_INPUT,
+                    (&mut dado as *mut RAWINPUT).cast::<c_void>(),
+                    &mut tam,
+                    size_of::<RAWINPUTHEADER>() as u32,
+                )
             };
             if n != u32::MAX && dado.header.dwType == RIM_TYPEKEYBOARD {
                 // SAFETY: tipo teclado.
                 let k = unsafe { dado.data.keyboard };
-                log(&format!("rawinput {} vk={:#04x} scan={:#04x}", if k.Flags & 1 == 0 { "DESCE" } else { "SOBE " }, k.VKey, k.MakeCode));
+                log(&format!(
+                    "rawinput {} vk={:#04x} scan={:#04x}",
+                    if k.Flags & 1 == 0 { "DESCE" } else { "SOBE " },
+                    k.VKey,
+                    k.MakeCode
+                ));
             }
             // SAFETY: repassa ao padrão.
             unsafe { DefWindowProcW(hwnd, msg, wp, lp) }
@@ -107,7 +126,10 @@ unsafe extern "system" fn proc_janela(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPAR
             let agora = unsafe { GetAsyncKeyState(VK_F13 as i32) } as u16 & 0x8000 != 0;
             if agora != ASYNC.get() {
                 ASYNC.set(agora);
-                log(&format!("async F13 {}", if agora { "DESCE" } else { "SOBE " }));
+                log(&format!(
+                    "async F13 {}",
+                    if agora { "DESCE" } else { "SOBE " }
+                ));
             }
             0
         }
@@ -116,7 +138,11 @@ unsafe extern "system" fn proc_janela(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPAR
             // SAFETY: pintura padrão da janela.
             unsafe {
                 let dc = BeginPaint(hwnd, &mut ps);
-                let cor = if APERTADA.get() { 0x00ED80BE } else { 0x00505050 }; // BGR
+                let cor = if APERTADA.get() {
+                    0x00ED80BE
+                } else {
+                    0x00505050
+                }; // BGR
                 let pincel = CreateSolidBrush(cor);
                 FillRect(dc, &ps.rcPaint, pincel);
                 DeleteObject(pincel);

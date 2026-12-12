@@ -59,7 +59,13 @@ pub fn tocar(aberto: bool) {
     {
         use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_MEMORY, SND_NODEFAULT};
         // SAFETY: o WAV é 'static (OnceLock), então continua vivo enquanto toca.
-        unsafe { PlaySoundW(som.as_ptr().cast(), std::ptr::null_mut(), SND_MEMORY | SND_ASYNC | SND_NODEFAULT) };
+        unsafe {
+            PlaySoundW(
+                som.as_ptr().cast(),
+                std::ptr::null_mut(),
+                SND_MEMORY | SND_ASYNC | SND_NODEFAULT,
+            )
+        };
     }
     #[cfg(not(windows))]
     let _ = som;
@@ -73,7 +79,10 @@ mod tests {
     fn wav_bem_formado() {
         let s = abriu();
         assert_eq!(&s[0..4], b"RIFF");
-        assert_eq!(u32::from_le_bytes(s[4..8].try_into().unwrap()) as usize, s.len() - 8);
+        assert_eq!(
+            u32::from_le_bytes(s[4..8].try_into().unwrap()) as usize,
+            s.len() - 8
+        );
         // 2 notas × 55 ms ≈ 110 ms.
         let ms = (s.len() - 44) as f32 / 2.0 / TAXA as f32 * 1000.0;
         assert!((105.0..115.0).contains(&ms));

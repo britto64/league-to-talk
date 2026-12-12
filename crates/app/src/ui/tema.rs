@@ -52,22 +52,38 @@ pub fn fonte_forte(tamanho: f32) -> FontId {
 pub fn instalar_fontes(ctx: &egui::Context) {
     let mut f = FontDefinitions::default();
     let fontes = [
-        ("geist", &include_bytes!("../../../../assets/fontes/Geist-Regular.ttf")[..]),
-        ("geist-media", &include_bytes!("../../../../assets/fontes/Geist-Medium.ttf")[..]),
-        ("geist-forte", &include_bytes!("../../../../assets/fontes/Geist-SemiBold.ttf")[..]),
+        (
+            "geist",
+            &include_bytes!("../../../../assets/fontes/Geist-Regular.ttf")[..],
+        ),
+        (
+            "geist-media",
+            &include_bytes!("../../../../assets/fontes/Geist-Medium.ttf")[..],
+        ),
+        (
+            "geist-forte",
+            &include_bytes!("../../../../assets/fontes/Geist-SemiBold.ttf")[..],
+        ),
     ];
     for (nome, bytes) in fontes {
-        f.font_data.insert(nome.into(), Arc::new(FontData::from_static(bytes)));
+        f.font_data
+            .insert(nome.into(), Arc::new(FontData::from_static(bytes)));
     }
-    let reserva: Vec<String> = f.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
+    let reserva: Vec<String> = f
+        .families
+        .get(&FontFamily::Proportional)
+        .cloned()
+        .unwrap_or_default();
     let com = |principal: &str| {
         let mut v = vec![principal.to_owned()];
         v.extend(reserva.iter().cloned());
         v
     };
     f.families.insert(FontFamily::Proportional, com("geist"));
-    f.families.insert(FontFamily::Name("media".into()), com("geist-media"));
-    f.families.insert(FontFamily::Name("forte".into()), com("geist-forte"));
+    f.families
+        .insert(FontFamily::Name("media".into()), com("geist-media"));
+    f.families
+        .insert(FontFamily::Name("forte".into()), com("geist-forte"));
     ctx.set_fonts(f);
 }
 

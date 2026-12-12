@@ -9,8 +9,8 @@ use componentes::*;
 use egui::{Color32, Vec2, pos2, vec2};
 use nucleo::Modo;
 use std::time::{Duration, Instant};
-use tema::*;
 use teclas::Tecla;
+use tema::*;
 
 pub fn nome_modo(m: Modo) -> &'static str {
     match m {
@@ -48,7 +48,12 @@ pub fn abrir(estado: &Estado) {
         .with_decorations(false)
         .with_resizable(false)
         .with_taskbar(false)
-        .with_always_on_top();
+        .with_always_on_top()
+        .with_icon(egui::IconData {
+            rgba: crate::icone::rgba(crate::icone::EstadoIcone::Falando, 64),
+            width: 64,
+            height: 64,
+        });
     if let Some(a) = sistema::area_livre() {
         let x = (a.x + a.largura) / escala - largura - 12.0;
         let y = (a.y + a.altura) / escala - altura - 12.0;
@@ -140,6 +145,9 @@ impl eframe::App for Janela {
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        if std::env::var_os("VOZLOL_DEPURAR_QUADROS").is_some() {
+            eprintln!("quadro {:?}", ctx.repaint_causes());
+        }
         // Sem animação de entrada: é uma janela que se abre muitas vezes por dia
         // (regra do better-motion para menus frequentes).
         let tela = ui.max_rect();
@@ -194,16 +202,33 @@ impl Janela {
             let (r, resp) = ui.allocate_exact_size(Vec2::splat(48.0), egui::Sense::click());
             let t = ctx.animate_bool_with_time_and_easing(id("mic"), falando, 0.3, suave);
             let s = escala_toque(ui, &resp);
-            ui.painter().circle_filled(r.center(), 24.0 * s, misturar(ESCURO, ROXO, t));
+            ui.painter()
+                .circle_filled(r.center(), 24.0 * s, misturar(ESCURO, ROXO, t));
             // Troca de ícone com cruzamento: escala 0,25→1 e opacidade
             // (só opacidade se o Windows pede menos animação).
             let lado = 22.0 * s;
-            let (sai, entra) = if self.animar { (1.0 - 0.75 * t, 0.25 + 0.75 * t) } else { (1.0, 1.0) };
+            let (sai, entra) = if self.animar {
+                (1.0 - 0.75 * t, 0.25 + 0.75 * t)
+            } else {
+                (1.0, 1.0)
+            };
             if t < 1.0 {
-                icone(ui, Icone::MicrofoneOff, r.center(), lado * sai, Color32::WHITE.gamma_multiply(1.0 - t));
+                icone(
+                    ui,
+                    Icone::MicrofoneOff,
+                    r.center(),
+                    lado * sai,
+                    Color32::WHITE.gamma_multiply(1.0 - t),
+                );
             }
             if t > 0.0 {
-                icone(ui, Icone::Microfone, r.center(), lado * entra, TEXTO.gamma_multiply(t));
+                icone(
+                    ui,
+                    Icone::Microfone,
+                    r.center(),
+                    lado * entra,
+                    TEXTO.gamma_multiply(t),
+                );
             }
             let dica = format!("Modo: {}", nome_modo(cfg.modo));
             if resp.on_hover_text(dica).clicked() {
@@ -216,7 +241,15 @@ impl Janela {
             let (normal, forte) = titulo_estado(&cfg, &vivo);
             titulo(ui, &normal, &forte);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if botao_redondo(ui, Icone::Fechar, CINZA, TEXTO, "Fechar (o app continua na bandeja)").clicked() {
+                if botao_redondo(
+                    ui,
+                    Icone::Fechar,
+                    CINZA,
+                    TEXTO,
+                    "Fechar (o app continua na bandeja)",
+                )
+                .clicked()
+                {
                     self.fechar(&ctx);
                 }
             });
@@ -225,17 +258,31 @@ impl Janela {
         // ── Avisos (só quando falta algo) ───────────────────────────────────
         if cfg.modo == Modo::Voz && vivo.erro_mic.is_some() {
             ui.add_space(ESPACO);
-            if pilula(ui, Some(Icone::MicrofoneOff), "Microfone bloqueado", EstiloPilula::AVISO, 0.0)
-                .on_hover_text(vivo.erro_mic.clone().unwrap_or_default())
-                .clicked()
+            if pilula(
+                ui,
+                Some(Icone::MicrofoneOff),
+                "Microfone bloqueado",
+                EstiloPilula::AVISO,
+                0.0,
+            )
+            .on_hover_text(vivo.erro_mic.clone().unwrap_or_default())
+            .clicked()
             {
                 sistema::abrir_privacidade_microfone();
             }
         }
         if vivo.envio_recusado {
             ui.add_space(ESPACO);
-            let _ = pilula(ui, Some(Icone::Controle), "O Windows bloqueou a tecla", EstiloPilula::AVISO, 0.0)
-                .on_hover_text("O LoL está aberto como administrador. Abra o Voz LoL como administrador também.");
+            let _ = pilula(
+                ui,
+                Some(Icone::Controle),
+                "O Windows bloqueou a tecla",
+                EstiloPilula::AVISO,
+                0.0,
+            )
+            .on_hover_text(
+                "O LoL está aberto como administrador. Abra o Voz LoL como administrador também.",
+            );
         }
 
         ui.add_space(ESPACO_GRUPO);
@@ -245,7 +292,14 @@ impl Janela {
         for linha in Modo::TODOS.chunks(2) {
             ui.horizontal(|ui| {
                 for &m in linha {
-                    if card_modo(ui, vec2(lado, 86.0), icone_modo(m), nome_modo(m), cfg.modo == m).clicked()
+                    if card_modo(
+                        ui,
+                        vec2(lado, 86.0),
+                        icone_modo(m),
+                        nome_modo(m),
+                        cfg.modo == m,
+                    )
+                    .clicked()
                         && cfg.modo != m
                     {
                         self.estado.mudar_config(|c| c.modo = m);
@@ -264,16 +318,30 @@ impl Janela {
                 }
                 ui.add_space(ESPACO + 4.0);
                 ui.horizontal(|ui| {
-                    let nome = cfg.microfone.clone().or(vivo.nome_mic.clone()).unwrap_or_else(|| "Microfone".into());
+                    let nome = cfg
+                        .microfone
+                        .clone()
+                        .or(vivo.nome_mic.clone())
+                        .unwrap_or_else(|| "Microfone".into());
                     let nome_curto = encurtar(&nome, 22);
-                    let r = pilula(ui, Some(Icone::Microfone), &nome_curto, EstiloPilula::CLARA, 0.0)
-                        .on_hover_text(format!("{nome}\nClique para trocar"));
+                    let r = pilula(
+                        ui,
+                        Some(Icone::Microfone),
+                        &nome_curto,
+                        EstiloPilula::CLARA,
+                        0.0,
+                    )
+                    .on_hover_text(format!("{nome}\nClique para trocar"));
                     if r.clicked() {
                         let proximo = proximo_microfone(&vivo.microfones, cfg.microfone.as_deref());
                         self.estado.mudar_config(|c| c.microfone = proximo);
                     }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        let e = if cfg.voz.filtro { EstiloPilula::ROXA } else { EstiloPilula::CLARA };
+                        let e = if cfg.voz.filtro {
+                            EstiloPilula::ROXA
+                        } else {
+                            EstiloPilula::CLARA
+                        };
                         if pilula(ui, Some(Icone::Onda), "Filtro", e, 0.0)
                             .on_hover_text("Ignora teclado, mouse e barulho que não é voz")
                             .clicked()
@@ -337,7 +405,7 @@ impl Janela {
                         }
                         None => {
                             let dica = format!(
-                                "Aperta {} daqui a 3 s, para você gravar o atalho nas configurações do LoL",
+                                "Aperta {} daqui a 5 s: volte ao LoL e clique no campo do atalho de voz",
                                 cfg.tecla_lol.nome()
                             );
                             if botao_redondo(ui, Icone::Tocar, ESCURO_CHIP, TEXTO_CLARO, &dica).clicked() {
@@ -350,19 +418,43 @@ impl Janela {
             ui.add_space(ESPACO + 4.0);
             ui.horizontal(|ui| {
                 let l = (ui.available_width() - 2.0 * ESPACO) / 3.0;
-                if chip(ui, Icone::Controle, "Só no LoL", cfg.so_no_lol, l, "Só aperta a tecla com a partida na frente")
-                    .clicked()
+                if chip(
+                    ui,
+                    Icone::Controle,
+                    "Só no LoL",
+                    cfg.so_no_lol,
+                    l,
+                    "Só aperta a tecla com a partida na frente",
+                )
+                .clicked()
                 {
                     self.estado.mudar_config(|c| c.so_no_lol = !c.so_no_lol);
                 }
                 let ic = if cfg.som { Icone::Som } else { Icone::SomOff };
-                if chip(ui, ic, "Som", cfg.som, l, "Bipe ao abrir e fechar pela sua tecla").clicked() {
+                if chip(
+                    ui,
+                    ic,
+                    "Som",
+                    cfg.som,
+                    l,
+                    "Bipe ao abrir e fechar pela sua tecla",
+                )
+                .clicked()
+                {
                     self.estado.mudar_config(|c| c.som = !c.som);
                 }
-                if chip(ui, Icone::Ligar, "Iniciar", cfg.iniciar_com_windows, l, "Abrir junto com o Windows")
-                    .clicked()
+                if chip(
+                    ui,
+                    Icone::Ligar,
+                    "Iniciar",
+                    cfg.iniciar_com_windows,
+                    l,
+                    "Abrir junto com o Windows",
+                )
+                .clicked()
                 {
-                    self.estado.mudar_config(|c| c.iniciar_com_windows = !c.iniciar_com_windows);
+                    self.estado
+                        .mudar_config(|c| c.iniciar_com_windows = !c.iniciar_com_windows);
                 }
             });
         });
@@ -375,8 +467,15 @@ fn titulo_estado(cfg: &crate::config::Config, v: &crate::estado::Vivo) -> (Strin
         return ("Aperte a ".into(), "tecla".into());
     }
     if let Some(t) = v.teste_em {
-        let falta = t.saturating_duration_since(Instant::now()).as_secs_f32().ceil() as u32;
-        return if falta > 0 { ("Teste em ".into(), format!("{falta} s")) } else { ("Enviando ".into(), cfg.tecla_lol.nome()) };
+        let falta = t
+            .saturating_duration_since(Instant::now())
+            .as_secs_f32()
+            .ceil() as u32;
+        return if falta > 0 {
+            ("Teste em ".into(), format!("{falta} s"))
+        } else {
+            ("Enviando ".into(), cfg.tecla_lol.nome())
+        };
     }
     if v.apertada {
         ("Mic ".into(), "aberto".into())
@@ -428,6 +527,9 @@ mod tests {
     #[test]
     fn encurta_nomes_longos() {
         assert_eq!(encurtar("Headset", 10), "Headset");
-        assert_eq!(encurtar("Microfone (Realtek High Definition)", 10), "Microfone…");
+        assert_eq!(
+            encurtar("Microfone (Realtek High Definition)", 10),
+            "Microfone…"
+        );
     }
 }

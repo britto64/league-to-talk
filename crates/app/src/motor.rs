@@ -10,13 +10,15 @@ use std::collections::VecDeque;
 use std::rc::Rc;
 use std::sync::mpsc::{self, Receiver};
 use std::time::{Duration, Instant};
-use teclas::{EventoTecla, Escuta, Tecla};
+use teclas::{Escuta, EventoTecla, Tecla};
 
 const ESC: u16 = 0x1B;
 const COLUNA: Duration = Duration::from_millis(150);
 const CHECAR_FOCO: Duration = Duration::from_millis(100);
 const CHECAR_REGISTRO: Duration = Duration::from_secs(1);
 const TENTAR_MIC_DE_NOVO: Duration = Duration::from_secs(3);
+/// Espera a pessoa parar de arrastar antes de gravar a config no disco.
+const GRAVAR_DEPOIS: Duration = Duration::from_millis(500);
 
 enum DoMic {
     Quadro(audio::Quadro),
@@ -40,7 +42,11 @@ pub fn rodar(estado: Estado, comandos: Receiver<Comando>) {
     let mut m = MotorVivo::new(estado.clone());
     m.atualizar_microfones();
     loop {
-        let espera = if m.mic.is_some() || m.motor.teste_agendado() { 10 } else { 100 };
+        let espera = if m.mic.is_some() || m.motor.teste_agendado() {
+            10
+        } else {
+            100
+        };
         if !teclas::esperar(espera) {
             break;
         }
@@ -69,6 +75,9 @@ pub fn rodar(estado: Estado, comandos: Receiver<Comando>) {
     let acao = m.motor.soltar_tudo();
     m.aplicar(acao);
     m.publicar();
+    if m.gravar_em.is_some() {
+        m.aplicada.salvar();
+    }
 }
 
 struct MotorVivo {
@@ -94,6 +103,8 @@ struct MotorVivo {
     /// O que foi publicado da última vez, para só avisar quando muda.
     publicado: Option<(bool, bool, bool, Option<String>, bool)>,
     nivel_mudou: bool,
+    /// Config mudou e ainda não foi gravada.
+    gravar_em: Option<Instant>,
 }
 
 impl MotorVivo {
@@ -117,12 +128,13 @@ impl MotorVivo {
             coluna_ini: agora,
             coluna_max: DB_MIN,
             historico: VecDeque::from(vec![DB_MIN; COLUNAS_MEDIDOR]),
-            ultimo_foco: agora - CHECAR_FOCO,
+            ultimo_foco: agora.checked_sub(CHECAR_FOCO).unwrap_or(agora),
             ultimo_registro: agora,
             lol_na_frente: false,
             microfones: Vec::new(),
             publicado: None,
             nivel_mudou: false,
+            gravar_em: None,
         }
     }
 
@@ -168,7 +180,8 @@ impl MotorVivo {
         if nova.iniciar_com_windows != velha.iniciar_com_windows {
             sistema::definir_iniciar_com_windows(nova.iniciar_com_windows);
         }
-        nova.salvar();
+        crate::estado::guardar_tecla_lol(nova.tecla_lol);
+        self.gravar_em = Some(Instant::now() + GRAVAR_DEPOIS);
     }
 
     fn tecla(&mut self, ev: EventoTecla) {
@@ -190,7 +203,11 @@ impl MotorVivo {
             return;
         }
         let antes = self.motor.quer_falar();
-        let acao = if desceu { self.motor.tecla_desceu() } else { self.motor.tecla_subiu() };
+        let acao = if desceu {
+            self.motor.tecla_desceu()
+        } else {
+            self.motor.tecla_subiu()
+        };
         self.aplicar(acao);
         let depois = self.motor.quer_falar();
         let modo_com_som = matches!(self.motor.modo(), Modo::Alternar | Modo::SempreAberto);
@@ -250,7 +267,11 @@ impl MotorVivo {
         }
         if self.coluna_ini.elapsed() >= COLUNA {
             self.coluna_ini = Instant::now();
-            let v = if self.mic.is_some() { self.coluna_max.max(DB_MIN) } else { DB_MIN };
+            let v = if self.mic.is_some() {
+                self.coluna_max.max(DB_MIN)
+            } else {
+                DB_MIN
+            };
             self.historico.pop_front();
             self.historico.push_back(v);
             self.coluna_max = DB_MIN;
@@ -295,6 +316,10 @@ impl MotorVivo {
     }
 
     fn periodico(&mut self, escuta: &Escuta) {
+        if self.gravar_em.is_some_and(|t| Instant::now() >= t) {
+            self.gravar_em = None;
+            self.aplicada.salvar();
+        }
         if self.ultimo_foco.elapsed() >= CHECAR_FOCO {
             self.ultimo_foco = Instant::now();
             let frente = teclas::lol_na_frente();

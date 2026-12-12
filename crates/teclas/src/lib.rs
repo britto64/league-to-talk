@@ -31,7 +31,11 @@ pub enum Tecla {
 
 impl Tecla {
     /// F13: existe no Windows, não existe no teclado.
-    pub const F13: Tecla = Tecla::Teclado { scan: 0x64, estendida: false, vk: 0x7C };
+    pub const F13: Tecla = Tecla::Teclado {
+        scan: 0x64,
+        estendida: false,
+        vk: 0x7C,
+    };
     /// Botão lateral de trás do mouse.
     pub const MOUSE4: Tecla = Tecla::Mouse(4);
 
@@ -39,8 +43,16 @@ impl Tecla {
     pub fn mesma(&self, outra: &Tecla) -> bool {
         match (self, outra) {
             (
-                Tecla::Teclado { scan: a, estendida: ea, vk: va },
-                Tecla::Teclado { scan: b, estendida: eb, vk: vb },
+                Tecla::Teclado {
+                    scan: a,
+                    estendida: ea,
+                    vk: va,
+                },
+                Tecla::Teclado {
+                    scan: b,
+                    estendida: eb,
+                    vk: vb,
+                },
             ) => {
                 if *a != 0 && *b != 0 {
                     a == b && ea == eb
@@ -58,15 +70,45 @@ impl Tecla {
         !matches!(self, Tecla::Mouse(1 | 2))
     }
 
+    /// Cabe num número, para ficar num atômico (lido sem cadeado no gancho de pânico).
+    pub fn para_u64(self) -> u64 {
+        match self {
+            Tecla::Teclado {
+                scan,
+                estendida,
+                vk,
+            } => (1 << 40) | (u64::from(estendida) << 32) | (u64::from(scan) << 16) | u64::from(vk),
+            Tecla::Mouse(n) => (2 << 40) | u64::from(n),
+        }
+    }
+
+    /// O contrário de [`Tecla::para_u64`].
+    pub fn de_u64(v: u64) -> Option<Tecla> {
+        match v >> 40 {
+            1 => Some(Tecla::Teclado {
+                scan: (v >> 16) as u16,
+                estendida: (v >> 32) & 1 == 1,
+                vk: v as u16,
+            }),
+            2 => Some(Tecla::Mouse(v as u8)),
+            _ => None,
+        }
+    }
+
     /// Nome curto para a tela: "F13", "Mouse 4", "V".
     pub fn nome(&self) -> String {
         match self {
             Tecla::Mouse(n) => format!("Mouse {n}"),
             // F13–F24 não existem no teclado: alguns sistemas dão nomes estranhos.
-            Tecla::Teclado { vk: vk @ 0x7C..=0x87, .. } => nome_reserva(*vk),
-            Tecla::Teclado { scan, estendida, vk } => {
-                nome_do_sistema(*scan, *estendida).unwrap_or_else(|| nome_reserva(*vk))
-            }
+            Tecla::Teclado {
+                vk: vk @ 0x7C..=0x87,
+                ..
+            } => nome_reserva(*vk),
+            Tecla::Teclado {
+                scan,
+                estendida,
+                vk,
+            } => nome_do_sistema(*scan, *estendida).unwrap_or_else(|| nome_reserva(*vk)),
         }
     }
 }
@@ -99,10 +141,26 @@ mod tests {
 
     #[test]
     fn mesma_tecla_pelo_scan_code() {
-        let a = Tecla::Teclado { scan: 0x2F, estendida: false, vk: 0x56 };
-        let b = Tecla::Teclado { scan: 0x2F, estendida: false, vk: 0 };
-        let ctrl_esq = Tecla::Teclado { scan: 0x1D, estendida: false, vk: 0x11 };
-        let ctrl_dir = Tecla::Teclado { scan: 0x1D, estendida: true, vk: 0x11 };
+        let a = Tecla::Teclado {
+            scan: 0x2F,
+            estendida: false,
+            vk: 0x56,
+        };
+        let b = Tecla::Teclado {
+            scan: 0x2F,
+            estendida: false,
+            vk: 0,
+        };
+        let ctrl_esq = Tecla::Teclado {
+            scan: 0x1D,
+            estendida: false,
+            vk: 0x11,
+        };
+        let ctrl_dir = Tecla::Teclado {
+            scan: 0x1D,
+            estendida: true,
+            vk: 0x11,
+        };
         assert!(a.mesma(&b));
         assert!(!ctrl_esq.mesma(&ctrl_dir));
         assert!(!Tecla::MOUSE4.mesma(&a));
@@ -114,6 +172,19 @@ mod tests {
         assert_eq!(nome_reserva(0x56), "V");
         assert_eq!(Tecla::Mouse(5).nome(), "Mouse 5");
         assert_eq!(Tecla::F13.nome(), "F13");
+    }
+
+    #[test]
+    fn ida_e_volta_pelo_numero() {
+        let seta = Tecla::Teclado {
+            scan: 0x48,
+            estendida: true,
+            vk: 0x26,
+        };
+        for t in [Tecla::F13, Tecla::MOUSE4, seta] {
+            assert_eq!(Tecla::de_u64(t.para_u64()), Some(t));
+        }
+        assert_eq!(Tecla::de_u64(0), None);
     }
 
     #[test]

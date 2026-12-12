@@ -24,7 +24,8 @@ mod imp {
     use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
     use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
     use windows_sys::Win32::UI::Shell::{
-        NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY, NOTIFYICONDATAW, Shell_NotifyIconW,
+        NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY, NOTIFYICONDATAW,
+        Shell_NotifyIconW,
     };
     use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
@@ -39,20 +40,45 @@ mod imp {
 
     static ESTADO: OnceLock<Estado> = OnceLock::new();
     static TASKBAR_CREATED: AtomicU32 = AtomicU32::new(0);
-    static ICONES: [AtomicUsize; 3] = [AtomicUsize::new(0), AtomicUsize::new(0), AtomicUsize::new(0)];
+    static ICONES: [AtomicUsize; 3] = [
+        AtomicUsize::new(0),
+        AtomicUsize::new(0),
+        AtomicUsize::new(0),
+    ];
 
     /// Cria o ícone e roda até "Sair". `abrir_agora` mostra a janela logo de início.
     pub fn rodar(estado: Estado, abrir_agora: bool) {
         let _ = ESTADO.set(estado.clone());
         // SAFETY: Win32 padrão na thread principal; ponteiros vivos durante as chamadas.
         let hwnd = unsafe {
-            TASKBAR_CREATED.store(RegisterWindowMessageW(w("TaskbarCreated").as_ptr()), Relaxed);
+            TASKBAR_CREATED.store(
+                RegisterWindowMessageW(w("TaskbarCreated").as_ptr()),
+                Relaxed,
+            );
             criar_icones();
             let inst = GetModuleHandleW(null());
             let classe = w(CLASSE);
-            let wc = WNDCLASSW { lpfnWndProc: Some(proc_janela), hInstance: inst, lpszClassName: classe.as_ptr(), ..Default::default() };
+            let wc = WNDCLASSW {
+                lpfnWndProc: Some(proc_janela),
+                hInstance: inst,
+                lpszClassName: classe.as_ptr(),
+                ..Default::default()
+            };
             RegisterClassW(&wc);
-            CreateWindowExW(0, classe.as_ptr(), classe.as_ptr(), WS_OVERLAPPED, 0, 0, 0, 0, null_mut(), null_mut(), inst, null())
+            CreateWindowExW(
+                0,
+                classe.as_ptr(),
+                classe.as_ptr(),
+                WS_OVERLAPPED,
+                0,
+                0,
+                0,
+                0,
+                null_mut(),
+                null_mut(),
+                inst,
+                null(),
+            )
         };
         if hwnd.is_null() {
             eprintln!("não deu para criar a janela da bandeja");
@@ -101,11 +127,14 @@ mod imp {
     }
 
     fn estado_icone() -> EstadoIcone {
-        let Some(e) = ESTADO.get() else { return EstadoIcone::Calado };
+        let Some(e) = ESTADO.get() else {
+            return EstadoIcone::Calado;
+        };
         let d = e.dados();
         if d.vivo.apertada {
             EstadoIcone::Falando
-        } else if d.vivo.envio_recusado || (d.config.modo == Modo::Voz && d.vivo.erro_mic.is_some()) {
+        } else if d.vivo.envio_recusado || (d.config.modo == Modo::Voz && d.vivo.erro_mic.is_some())
+        {
             EstadoIcone::Aviso
         } else {
             EstadoIcone::Calado
@@ -113,7 +142,9 @@ mod imp {
     }
 
     fn dica() -> String {
-        let Some(e) = ESTADO.get() else { return "Voz LoL".into() };
+        let Some(e) = ESTADO.get() else {
+            return "Voz LoL".into();
+        };
         let d = e.dados();
         let estado = if d.vivo.apertada { "falando" } else { "calado" };
         format!("Voz LoL · {} · {estado}", ui::nome_modo(d.config.modo))
@@ -124,12 +155,23 @@ mod imp {
         let lado = unsafe { GetSystemMetrics(SM_CXSMICON) }.max(16) as u32;
         for (i, e) in EstadoIcone::TODOS.iter().enumerate() {
             let rgba = icone::rgba(*e, lado);
-            let bgra: Vec<u8> = rgba.chunks(4).flat_map(|p| [p[2], p[1], p[0], p[3]]).collect();
+            let bgra: Vec<u8> = rgba
+                .chunks(4)
+                .flat_map(|p| [p[2], p[1], p[0], p[3]])
+                .collect();
             // Máscara AND zerada: o desenho todo vem do canal alfa.
             let mascara = vec![0u8; (lado as usize).div_ceil(16) * 2 * lado as usize];
             // SAFETY: buffers do tamanho certo para um ícone de 32 bits.
             let h = unsafe {
-                CreateIcon(GetModuleHandleW(null()), lado as i32, lado as i32, 1, 32, mascara.as_ptr(), bgra.as_ptr())
+                CreateIcon(
+                    GetModuleHandleW(null()),
+                    lado as i32,
+                    lado as i32,
+                    1,
+                    32,
+                    mascara.as_ptr(),
+                    bgra.as_ptr(),
+                )
             };
             ICONES[i].store(h as usize, Relaxed);
         }
@@ -162,7 +204,12 @@ mod imp {
             let m = CreatePopupMenu();
             for (i, modo) in Modo::TODOS.iter().enumerate() {
                 let marca = if *modo == atual { MF_CHECKED } else { 0 };
-                AppendMenuW(m, MF_STRING | marca, ID_MODO + i, w(ui::nome_modo(*modo)).as_ptr());
+                AppendMenuW(
+                    m,
+                    MF_STRING | marca,
+                    ID_MODO + i,
+                    w(ui::nome_modo(*modo)).as_ptr(),
+                );
             }
             AppendMenuW(m, MF_SEPARATOR, 0, null());
             AppendMenuW(m, MF_STRING, ID_ABRIR, w("Abrir").as_ptr());
@@ -170,7 +217,15 @@ mod imp {
             let mut p = POINT::default();
             GetCursorPos(&mut p);
             SetForegroundWindow(hwnd); // sem isto o menu não fecha ao clicar fora
-            TrackPopupMenu(m, TPM_RIGHTBUTTON | TPM_BOTTOMALIGN, p.x, p.y, 0, hwnd, null());
+            TrackPopupMenu(
+                m,
+                TPM_RIGHTBUTTON | TPM_BOTTOMALIGN,
+                p.x,
+                p.y,
+                0,
+                hwnd,
+                null(),
+            );
             PostMessageW(hwnd, WM_NULL, 0, 0);
             DestroyMenu(m);
         }

@@ -2,7 +2,7 @@
 //! pergunta ao filtro de ruído (RNNoise) se aquilo é voz.
 
 mod processador;
-pub use processador::{Processador, Quadro, AMOSTRAS_POR_QUADRO, TAXA};
+pub use processador::{AMOSTRAS_POR_QUADRO, Processador, Quadro, TAXA};
 
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{FromSample, Sample, SampleFormat, SizedSample};
@@ -53,7 +53,9 @@ impl Drop for Fonte {
 
 impl fmt::Debug for Microfone {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("Microfone").field("nome", &self.nome).finish()
+        f.debug_struct("Microfone")
+            .field("nome", &self.nome)
+            .finish()
     }
 }
 
@@ -67,7 +69,10 @@ impl Microfone {
 pub fn listar() -> Vec<String> {
     let host = cpal::default_host();
     host.input_devices()
-        .map(|it| it.filter_map(|d| d.description().ok().map(|x| x.name().to_owned())).collect())
+        .map(|it| {
+            it.filter_map(|d| d.description().ok().map(|x| x.name().to_owned()))
+                .collect()
+        })
         .unwrap_or_default()
 }
 
@@ -103,15 +108,32 @@ pub fn abrir(
     let cfg = config.config();
 
     let stream = match config.sample_format() {
-        SampleFormat::F32 => montar::<f32>(&dispositivo, cfg, canais, processador, ao_quadro, ao_erro),
-        SampleFormat::I16 => montar::<i16>(&dispositivo, cfg, canais, processador, ao_quadro, ao_erro),
-        SampleFormat::I32 => montar::<i32>(&dispositivo, cfg, canais, processador, ao_quadro, ao_erro),
-        SampleFormat::U16 => montar::<u16>(&dispositivo, cfg, canais, processador, ao_quadro, ao_erro),
-        outro => return Err(ErroMic::Bloqueado(format!("formato {outro:?} não suportado"))),
+        SampleFormat::F32 => {
+            montar::<f32>(&dispositivo, cfg, canais, processador, ao_quadro, ao_erro)
+        }
+        SampleFormat::I16 => {
+            montar::<i16>(&dispositivo, cfg, canais, processador, ao_quadro, ao_erro)
+        }
+        SampleFormat::I32 => {
+            montar::<i32>(&dispositivo, cfg, canais, processador, ao_quadro, ao_erro)
+        }
+        SampleFormat::U16 => {
+            montar::<u16>(&dispositivo, cfg, canais, processador, ao_quadro, ao_erro)
+        }
+        outro => {
+            return Err(ErroMic::Bloqueado(format!(
+                "formato {outro:?} não suportado"
+            )));
+        }
     }
     .map_err(|e| ErroMic::Bloqueado(e.to_string()))?;
-    stream.play().map_err(|e| ErroMic::Bloqueado(e.to_string()))?;
-    Ok(Microfone { _fonte: Fonte::Aparelho(stream), nome })
+    stream
+        .play()
+        .map_err(|e| ErroMic::Bloqueado(e.to_string()))?;
+    Ok(Microfone {
+        _fonte: Fonte::Aparelho(stream),
+        nome,
+    })
 }
 
 /// Para testes: toca um .wav em loop, em tempo real, como se fosse o microfone.
@@ -120,15 +142,23 @@ fn abrir_arquivo(
     filtro: bool,
     mut ao_quadro: impl FnMut(Quadro) + Send + 'static,
 ) -> Result<Microfone, ErroMic> {
-    let mut leitor = hound::WavReader::open(&caminho).map_err(|e| ErroMic::Bloqueado(e.to_string()))?;
+    let mut leitor =
+        hound::WavReader::open(&caminho).map_err(|e| ErroMic::Bloqueado(e.to_string()))?;
     let spec = leitor.spec();
     let canais = usize::from(spec.channels).max(1);
     let max = (1_i64 << (spec.bits_per_sample.max(1) - 1)) as f32;
     let amostras: Vec<f32> = match spec.sample_format {
         hound::SampleFormat::Float => leitor.samples::<f32>().filter_map(Result::ok).collect(),
-        hound::SampleFormat::Int => leitor.samples::<i32>().filter_map(Result::ok).map(|s| s as f32 / max).collect(),
+        hound::SampleFormat::Int => leitor
+            .samples::<i32>()
+            .filter_map(Result::ok)
+            .map(|s| s as f32 / max)
+            .collect(),
     };
-    let mono: Vec<f32> = amostras.chunks(canais).map(|c| c.iter().sum::<f32>() / canais as f32).collect();
+    let mono: Vec<f32> = amostras
+        .chunks(canais)
+        .map(|c| c.iter().sum::<f32>() / canais as f32)
+        .collect();
     if mono.is_empty() {
         return Err(ErroMic::SemMicrofone);
     }
@@ -150,8 +180,13 @@ fn abrir_arquivo(
             std::thread::sleep(alvo.saturating_duration_since(Instant::now()));
         }
     });
-    let nome = caminho.file_name().map_or("arquivo".into(), |n| n.to_string_lossy().into_owned());
-    Ok(Microfone { _fonte: Fonte::Arquivo(parar), nome })
+    let nome = caminho
+        .file_name()
+        .map_or("arquivo".into(), |n| n.to_string_lossy().into_owned());
+    Ok(Microfone {
+        _fonte: Fonte::Arquivo(parar),
+        nome,
+    })
 }
 
 fn montar<T>(
@@ -171,9 +206,11 @@ where
         cfg,
         move |dados: &[T], _| {
             mono.clear();
-            mono.extend(dados.chunks(canais).map(|c| {
-                c.iter().map(|s| f32::from_sample(*s)).sum::<f32>() / canais as f32
-            }));
+            mono.extend(
+                dados
+                    .chunks(canais)
+                    .map(|c| c.iter().map(|s| f32::from_sample(*s)).sum::<f32>() / canais as f32),
+            );
             processador.alimentar(&mono, &mut ao_quadro);
         },
         move |e| ao_erro(e.to_string()),

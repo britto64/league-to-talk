@@ -16,9 +16,9 @@ use windows_sys::Win32::System::Threading::{
     OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
 };
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
-    GetKeyNameTextW, INPUT, INPUT_0, INPUT_KEYBOARD, INPUT_MOUSE, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY,
-    KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE, MOUSEEVENTF_MIDDLEDOWN, MOUSEEVENTF_MIDDLEUP,
-    MOUSEEVENTF_XDOWN, MOUSEEVENTF_XUP, MOUSEINPUT, SendInput, VIRTUAL_KEY,
+    GetKeyNameTextW, INPUT, INPUT_0, INPUT_KEYBOARD, INPUT_MOUSE, KEYBDINPUT,
+    KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE, MOUSEEVENTF_MIDDLEDOWN,
+    MOUSEEVENTF_MIDDLEUP, MOUSEEVENTF_XDOWN, MOUSEEVENTF_XUP, MOUSEINPUT, SendInput, VIRTUAL_KEY,
 };
 use windows_sys::Win32::UI::Input::{
     GetRawInputData, GetRegisteredRawInputDevices, HRAWINPUT, RAWINPUT, RAWINPUTDEVICE,
@@ -111,8 +111,18 @@ impl Escuta {
 
     fn registrar(&self) -> bool {
         let dispositivos = [
-            RAWINPUTDEVICE { usUsagePage: 1, usUsage: 6, dwFlags: RIDEV_INPUTSINK, hwndTarget: self.hwnd },
-            RAWINPUTDEVICE { usUsagePage: 1, usUsage: 2, dwFlags: RIDEV_INPUTSINK, hwndTarget: self.hwnd },
+            RAWINPUTDEVICE {
+                usUsagePage: 1,
+                usUsage: 6,
+                dwFlags: RIDEV_INPUTSINK,
+                hwndTarget: self.hwnd,
+            },
+            RAWINPUTDEVICE {
+                usUsagePage: 1,
+                usUsage: 2,
+                dwFlags: RIDEV_INPUTSINK,
+                hwndTarget: self.hwnd,
+            },
         ];
         // SAFETY: array válido com o tamanho certo de cada item.
         unsafe {
@@ -131,14 +141,22 @@ impl Escuta {
         let mut n = lista.len() as u32;
         // SAFETY: `lista` tem `n` itens; o Windows escreve no máximo `n`.
         let lidos = unsafe {
-            GetRegisteredRawInputDevices(lista.as_mut_ptr(), &mut n, size_of::<RAWINPUTDEVICE>() as u32)
+            GetRegisteredRawInputDevices(
+                lista.as_mut_ptr(),
+                &mut n,
+                size_of::<RAWINPUTDEVICE>() as u32,
+            )
         };
         let nossos = if lidos == u32::MAX {
             0
         } else {
             lista[..lidos as usize]
                 .iter()
-                .filter(|d| d.usUsagePage == 1 && d.hwndTarget == self.hwnd && d.dwFlags & RIDEV_INPUTSINK != 0)
+                .filter(|d| {
+                    d.usUsagePage == 1
+                        && d.hwndTarget == self.hwnd
+                        && d.dwFlags & RIDEV_INPUTSINK != 0
+                })
                 .count()
         };
         if nossos < 2 {
@@ -190,7 +208,12 @@ pub fn esperar(ms: u32) -> bool {
     true
 }
 
-unsafe extern "system" fn proc_janela(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+unsafe extern "system" fn proc_janela(
+    hwnd: HWND,
+    msg: u32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+) -> LRESULT {
     if msg == WM_INPUT
         && let Some(ev) = ler_raw_input(lparam as HRAWINPUT)
     {
@@ -233,8 +256,16 @@ fn ler_raw_input(h: HRAWINPUT) -> Option<EventoTecla> {
             if k.VKey == 0xFF {
                 return None; // parte falsa de sequências como Pause
             }
-            let tecla = Tecla::Teclado { scan: k.MakeCode, estendida: k.Flags & RI_KEY_E0 != 0, vk: k.VKey };
-            Some(if k.Flags & RI_KEY_BREAK != 0 { EventoTecla::Subiu(tecla) } else { EventoTecla::Desceu(tecla) })
+            let tecla = Tecla::Teclado {
+                scan: k.MakeCode,
+                estendida: k.Flags & RI_KEY_E0 != 0,
+                vk: k.VKey,
+            };
+            Some(if k.Flags & RI_KEY_BREAK != 0 {
+                EventoTecla::Subiu(tecla)
+            } else {
+                EventoTecla::Desceu(tecla)
+            })
         }
         RIM_TYPEMOUSE => {
             // SAFETY: o tipo diz que a união é de mouse.
@@ -247,8 +278,13 @@ fn ler_raw_input(h: HRAWINPUT) -> Option<EventoTecla> {
 
 /// Um evento de mouse pode trazer mais de um botão; pegamos o primeiro.
 fn botao_do_mouse(flags: u16) -> Option<EventoTecla> {
-    const PARES: [(u16, u16, u8); 5] =
-        [(0x1, 0x2, 1), (0x4, 0x8, 2), (0x10, 0x20, 3), (0x40, 0x80, 4), (0x100, 0x200, 5)];
+    const PARES: [(u16, u16, u8); 5] = [
+        (0x1, 0x2, 1),
+        (0x4, 0x8, 2),
+        (0x10, 0x20, 3),
+        (0x40, 0x80, 4),
+        (0x100, 0x200, 5),
+    ];
     PARES.iter().find_map(|&(desce, sobe, n)| {
         if flags & desce != 0 {
             Some(EventoTecla::Desceu(Tecla::Mouse(n)))
@@ -263,7 +299,11 @@ fn botao_do_mouse(flags: u16) -> Option<EventoTecla> {
 /// Aperta ou solta a tecla. Devolve se o Windows aceitou.
 pub fn enviar(tecla: Tecla, apertar: bool) -> bool {
     let entrada = match tecla {
-        Tecla::Teclado { scan, estendida, vk } => {
+        Tecla::Teclado {
+            scan,
+            estendida,
+            vk,
+        } => {
             // Mandamos o código virtual E o físico: jogo que lê pelo nome da tecla
             // (mensagens, GetAsyncKeyState) vê a F13, e jogo que lê Raw Input vê o
             // scan code. Só sem código virtual caímos no modo "só scan code".
@@ -280,7 +320,13 @@ pub fn enviar(tecla: Tecla, apertar: bool) -> bool {
             INPUT {
                 r#type: INPUT_KEYBOARD,
                 Anonymous: INPUT_0 {
-                    ki: KEYBDINPUT { wVk: wvk, wScan: wscan, dwFlags: flags, time: 0, dwExtraInfo: 0 },
+                    ki: KEYBDINPUT {
+                        wVk: wvk,
+                        wScan: wscan,
+                        dwFlags: flags,
+                        time: 0,
+                        dwExtraInfo: 0,
+                    },
                 },
             }
         }
@@ -295,7 +341,14 @@ pub fn enviar(tecla: Tecla, apertar: bool) -> bool {
             INPUT {
                 r#type: INPUT_MOUSE,
                 Anonymous: INPUT_0 {
-                    mi: MOUSEINPUT { dx: 0, dy: 0, mouseData: dados, dwFlags: flags, time: 0, dwExtraInfo: 0 },
+                    mi: MOUSEINPUT {
+                        dx: 0,
+                        dy: 0,
+                        mouseData: dados,
+                        dwFlags: flags,
+                        time: 0,
+                        dwExtraInfo: 0,
+                    },
                 },
             }
         }
@@ -311,11 +364,14 @@ pub fn lol_na_frente() -> bool {
     if hwnd.is_null() {
         return false;
     }
-    let classe_lol = std::env::var("VOZLOL_JANELA_LOL").unwrap_or_else(|_| "RiotWindowClass".into());
+    static CLASSE_LOL: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    let classe_lol = CLASSE_LOL.get_or_init(|| {
+        std::env::var("VOZLOL_JANELA_LOL").unwrap_or_else(|_| "RiotWindowClass".into())
+    });
     let mut buf = [0u16; 128];
     // SAFETY: buffer de 128 u16.
     let n = unsafe { GetClassNameW(hwnd, buf.as_mut_ptr(), buf.len() as i32) };
-    if n > 0 && String::from_utf16_lossy(&buf[..n as usize]) == classe_lol {
+    if n > 0 && String::from_utf16_lossy(&buf[..n as usize]) == *classe_lol {
         return true;
     }
     nome_do_processo(hwnd).is_some_and(|p| p.eq_ignore_ascii_case("League of Legends.exe"))
@@ -340,7 +396,11 @@ fn nome_do_processo(hwnd: HWND) -> Option<String> {
         CloseHandle(h);
         ok.then(|| {
             let caminho = String::from_utf16_lossy(&buf[..n as usize]);
-            caminho.rsplit(['\\', '/']).next().unwrap_or_default().to_owned()
+            caminho
+                .rsplit(['\\', '/'])
+                .next()
+                .unwrap_or_default()
+                .to_owned()
         })
     }
 }
