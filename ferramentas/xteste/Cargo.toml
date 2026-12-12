@@ -1,0 +1,11 @@
+[package]
+name = "xteste"
+version = "0.1.0"
+edition = "2024"
+description = "Aperta teclas e botões numa tela X (Xvfb) como se fosse hardware, e tira print. Só para testes."
+
+[workspace]
+
+[dependencies]
+x11rb = { version = "0.13", features = ["xtest"] }
+png = "0.18"

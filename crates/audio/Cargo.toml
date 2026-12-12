@@ -1,0 +1,15 @@
+[package]
+name = "audio"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+cpal = "0.18.2"
+nnnoiseless = { version = "0.5.2", default-features = false }
+
+[dev-dependencies]
+hound = "3"
+nucleo = { path = "../nucleo" }
+
+[lints]
+workspace = true
