@@ -58,8 +58,8 @@ pub fn suave(t: f32) -> f32 {
 
 /// Escala de toque: encolhe para 0,96 em 150 ms enquanto pressionado.
 pub fn escala_toque(ui: &Ui, resp: &Response) -> f32 {
-    let t = ui.ctx().animate_bool_with_time(resp.id.with("toque"), resp.is_pointer_button_down_on(), 0.15);
-    1.0 - 0.04 * suave(t)
+    let t = ui.ctx().animate_bool_with_time_and_easing(resp.id.with("toque"), resp.is_pointer_button_down_on(), 0.15, suave);
+    1.0 - 0.04 * t
 }
 
 fn escalar(r: Rect, s: f32) -> Rect {
@@ -124,7 +124,7 @@ pub fn pilula(ui: &mut Ui, ic: Option<Icone>, texto: &str, e: EstiloPilula, larg
 /// Card com a "aba de pasta" do print. Devolve o clique.
 pub fn card_modo(ui: &mut Ui, tamanho: Vec2, ic: Icone, rotulo: &str, selecionado: bool) -> Response {
     let (r, resp) = ui.allocate_exact_size(tamanho, Sense::click());
-    let t = suave(ui.ctx().animate_bool_with_time(resp.id.with("sel"), selecionado, 0.25));
+    let t = ui.ctx().animate_bool_with_time_and_easing(resp.id.with("sel"), selecionado, 0.25, suave);
     let hover = ui.ctx().animate_bool_with_time(resp.id.with("hover"), resp.hovered(), 0.12);
     let s = escala_toque(ui, &resp);
     let r = escalar(r, s);
@@ -162,14 +162,14 @@ pub fn card_modo(ui: &mut Ui, tamanho: Vec2, ic: Icone, rotulo: &str, selecionad
 
 /// Interruptor em forma de chip (ícone + rótulo curto) para o card escuro.
 pub fn chip(ui: &mut Ui, ic: Icone, rotulo: &str, ligado: bool, largura: f32, dica: &str) -> Response {
-    let (r, resp) = ui.allocate_exact_size(vec2(largura, 40.0), Sense::click());
-    let t = suave(ui.ctx().animate_bool_with_time(resp.id.with("liga"), ligado, 0.2));
+    let (r, resp) = ui.allocate_exact_size(vec2(largura, 36.0), Sense::click());
+    let t = ui.ctx().animate_bool_with_time_and_easing(resp.id.with("liga"), ligado, 0.2, suave);
     let s = escala_toque(ui, &resp);
     let r = escalar(r, s);
     let fundo = misturar(ESCURO_CHIP, ROXO, t);
     let cor = misturar(TEXTO_CLARO, TEXTO, t);
     let p = ui.painter();
-    p.rect_filled(r, CornerRadius::same(CANTO_ABA as u8), fundo);
+    p.rect_filled(r, CornerRadius::same(255), fundo);
     let gal = p.layout_no_wrap(rotulo.to_owned(), fonte_media(12.5), cor);
     let total = 16.0 + 6.0 + gal.size().x;
     let x = r.center().x - total / 2.0;

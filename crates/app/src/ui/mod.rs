@@ -6,7 +6,7 @@ pub mod tema;
 use crate::estado::{Alvo, Comando, Estado};
 use crate::{controle, sistema};
 use componentes::*;
-use egui::{Color32, Vec2, emath::TSTransform, pos2, vec2};
+use egui::{Color32, Vec2, pos2, vec2};
 use nucleo::Modo;
 use std::time::{Duration, Instant};
 use tema::*;
@@ -83,7 +83,6 @@ pub fn abrir(estado: &Estado) {
 
 struct Janela {
     estado: Estado,
-    aberta_em: Instant,
     teve_foco: bool,
     altura: f32,
     animar: bool,
@@ -93,7 +92,6 @@ impl Janela {
     fn new(estado: Estado) -> Self {
         Self {
             estado,
-            aberta_em: Instant::now(),
             teve_foco: false,
             altura: 420.0,
             animar: sistema::animacoes_ligadas(),
@@ -142,22 +140,9 @@ impl eframe::App for Janela {
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
-        // Entrada: opacidade 0→1 e escala 0,98→1 em 250 ms.
-        let t = (self.aberta_em.elapsed().as_secs_f32() / 0.25).min(1.0);
-        let e = suave(t);
+        // Sem animação de entrada: é uma janela que se abre muitas vezes por dia
+        // (regra do better-motion para menus frequentes).
         let tela = ui.max_rect();
-        if self.animar && t < 1.0 {
-            let s = 0.98 + 0.02 * e;
-            let c = tela.center().to_vec2();
-            ctx.set_transform_layer(
-                ui.layer_id(),
-                TSTransform::from_translation(c) * TSTransform::from_scaling(s) * TSTransform::from_translation(-c),
-            );
-            ctx.request_repaint();
-        } else {
-            ctx.set_transform_layer(ui.layer_id(), TSTransform::IDENTITY);
-        }
-        ui.set_opacity(if self.animar { e } else { 1.0 });
 
         // Borda de 1 px para a janela não "sumir" em fundo claro.
         ui.painter().rect_stroke(
@@ -207,16 +192,18 @@ impl Janela {
         ui.horizontal(|ui| {
             let falando = vivo.apertada;
             let (r, resp) = ui.allocate_exact_size(Vec2::splat(48.0), egui::Sense::click());
-            let t = suave(ctx.animate_bool_with_time(id("mic"), falando, 0.3));
+            let t = ctx.animate_bool_with_time_and_easing(id("mic"), falando, 0.3, suave);
             let s = escala_toque(ui, &resp);
             ui.painter().circle_filled(r.center(), 24.0 * s, misturar(ESCURO, ROXO, t));
-            // Troca de ícone com cruzamento: escala 0,25→1 e opacidade.
+            // Troca de ícone com cruzamento: escala 0,25→1 e opacidade
+            // (só opacidade se o Windows pede menos animação).
             let lado = 22.0 * s;
+            let (sai, entra) = if self.animar { (1.0 - 0.75 * t, 0.25 + 0.75 * t) } else { (1.0, 1.0) };
             if t < 1.0 {
-                icone(ui, Icone::MicrofoneOff, r.center(), lado * (1.0 - 0.75 * t), Color32::WHITE.gamma_multiply(1.0 - t));
+                icone(ui, Icone::MicrofoneOff, r.center(), lado * sai, Color32::WHITE.gamma_multiply(1.0 - t));
             }
             if t > 0.0 {
-                icone(ui, Icone::Microfone, r.center(), lado * (0.25 + 0.75 * t), TEXTO.gamma_multiply(t));
+                icone(ui, Icone::Microfone, r.center(), lado * entra, TEXTO.gamma_multiply(t));
             }
             let dica = format!("Modo: {}", nome_modo(cfg.modo));
             if resp.on_hover_text(dica).clicked() {
@@ -298,7 +285,8 @@ impl Janela {
             });
         }
 
-        ui.add_space(ESPACO);
+        // Outro grupo: o dobro do espaço de dentro dos grupos.
+        ui.add_space(ESPACO_GRUPO);
 
         // ── Card escuro: as teclas e as opções ──────────────────────────────
         card(ui, ESCURO, |ui| {

@@ -28,12 +28,9 @@ pub fn alternar_janela() {
     }
 }
 
+/// Abre a janela; se já estiver aberta, ela vem para a frente.
 pub fn pedir_abrir() {
-    if ABERTA.load(Relaxed) {
-        PEDIU_ABRIR.store(true, Relaxed); // a janela aberta traz-se para frente
-    } else {
-        PEDIU_ABRIR.store(true, Relaxed);
-    }
+    PEDIU_ABRIR.store(true, Relaxed);
 }
 
 pub fn pedir_sair() {

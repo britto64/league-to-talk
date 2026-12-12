@@ -62,6 +62,8 @@ impl Tecla {
     pub fn nome(&self) -> String {
         match self {
             Tecla::Mouse(n) => format!("Mouse {n}"),
+            // F13–F24 não existem no teclado: alguns sistemas dão nomes estranhos.
+            Tecla::Teclado { vk: vk @ 0x7C..=0x87, .. } => nome_reserva(*vk),
             Tecla::Teclado { scan, estendida, vk } => {
                 nome_do_sistema(*scan, *estendida).unwrap_or_else(|| nome_reserva(*vk))
             }
@@ -111,6 +113,7 @@ mod tests {
         assert_eq!(nome_reserva(0x7C), "F13");
         assert_eq!(nome_reserva(0x56), "V");
         assert_eq!(Tecla::Mouse(5).nome(), "Mouse 5");
+        assert_eq!(Tecla::F13.nome(), "F13");
     }
 
     #[test]

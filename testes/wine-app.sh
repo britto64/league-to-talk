@@ -22,7 +22,10 @@ abrir_app() { # modo [extra]
   wine "$APP" --bandeja > "$SAIDA/app-$1.log" 2>&1 &
   sleep 3
 }
-fechar_app() { wine "$APP" --sair >/dev/null 2>&1; sleep 1.5; pkill -x voz-lol.exe && echo "AVISO: o app não saiu com --sair"; }
+fechar_app() {
+  wine "$APP" --sair >/dev/null 2>&1; sleep 1.5
+  if app_vivo; then echo "ERRO o app não saiu com --sair"; FALHAS=$((FALHAS+1)); matar_app; sleep 1; fi
+}
 
 wine "$LOL" > "$SAIDA/lol.log" 2>/dev/null &
 sleep 4
@@ -59,13 +62,13 @@ if [ -n "$NOTE" ]; then
   X=$(echo "$NOTE" | sed 's/.*+\([0-9-]*\)+\([0-9-]*\)/\1/'); Y=$(echo "$NOTE" | sed 's/.*+\([0-9-]*\)+\([0-9-]*\)/\2/')
   "$XT" clicar 720 520; sleep 0.6   # dentro do Bloco de Notas, fora do LoL
   confere "outra janela na frente solta" 1 "$(async $n SOBE)"
-  pkill -x notepad.exe; sleep 1
+  pkill -f "^[^ ]*notepad"; sleep 1
   n=$(linhas); "$XT" clicar 300 250; sleep 0.6
   confere "voltou ao LoL, abre de novo" 1 "$(f13 $n DESCE)"
 else
   echo "AVISO: bloco de notas não apareceu; pulei o teste de foco"; cat "$SAIDA/janelas.txt"
 fi
-pkill -x notepad.exe
+pkill -f "^[^ ]*notepad"
 fechar_app
 
 echo "== Pela voz (fala sintética no lugar do microfone)"

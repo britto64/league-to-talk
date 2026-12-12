@@ -13,8 +13,12 @@ EX="$RAIZ/target/x86_64-pc-windows-gnu/release"
 Xvfb :77 -screen 0 1280x800x24 -nolisten tcp >/dev/null 2>&1 &
 XVFB_PID=$!
 sleep 1
+# Processos do Wine começam com o caminho do .exe; ancorar no começo evita
+# casar com o próprio shell que rodou o teste (que só cita o nome no meio).
+app_vivo() { pgrep -f '^[^ ]*/voz-lol\.exe' >/dev/null; }
+matar_app() { pkill -f '^[^ ]*/voz-lol\.exe' 2>/dev/null; }
 parar_tudo() {
-  pkill -x voz-lol.exe 2>/dev/null; pkill -x lol_falso.exe 2>/dev/null
+  matar_app; pkill -f '^[^ ]*/lol_falso\.exe' 2>/dev/null
   wineserver -k 2>/dev/null || true
   kill "$XVFB_PID" 2>/dev/null || true
 }

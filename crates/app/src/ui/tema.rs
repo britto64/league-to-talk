@@ -23,7 +23,6 @@ pub const TEXTO_CLARO_2: Color32 = Color32::from_rgb(0xA8, 0xA8, 0xA8);
 
 // Cantos. Regra: canto de fora = canto de dentro + espaço entre eles.
 pub const CANTO_CARD: f32 = 20.0;
-pub const CANTO_ABA: f32 = 12.0;
 pub const CANTO_BLOCO: f32 = 4.0;
 
 // Espaços (grade de 4).

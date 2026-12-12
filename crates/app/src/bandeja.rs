@@ -78,10 +78,17 @@ mod imp {
                 continue;
             }
             // SAFETY: laço de mensagens padrão.
+            let r = unsafe { GetMessageW(&mut msg, null_mut(), 0, 0) };
+            if r == -1 {
+                break;
+            }
+            if r == 0 {
+                // O winit deixa um WM_QUIT na fila quando a janela fecha. Só o
+                // nosso "Sair" encerra o programa; esse WM_QUIT é ignorado.
+                continue;
+            }
+            // SAFETY: mensagem recém-lida.
             unsafe {
-                if GetMessageW(&mut msg, null_mut(), 0, 0) <= 0 {
-                    break;
-                }
                 TranslateMessage(&msg);
                 DispatchMessageW(&msg);
             }
