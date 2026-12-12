@@ -1,3 +1,6 @@
 testes/saida/
 target/
 ferramentas/*/target/
+dist/*.exe
+.mcp.json
+PLANO.md

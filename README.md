@@ -1,6 +1,23 @@
-# Voz LoL
+# League to Talk
 
-App de bandeja do Windows, em Rust, que segura a tecla de "apertar para falar" do chat de voz do LoL: liga e desliga, segura para calar, sempre aberto ou pela voz. Para quem vai usar: [dist/LEIA-ME.txt](dist/LEIA-ME.txt). O plano completo está em [PLANO.md](PLANO.md).
+**Push-to-talk macro for League of Legends voice chat.** LoL's team voice only has push-to-talk, and holding a key in the middle of a teamfight gets in the way. League to Talk is a small Windows tray app that holds the LoL push-to-talk key for you:
+
+- **Toggle**: tap once to open the mic, tap again to close it.
+- **Push-to-mute**: mic always open, hold your key to mute.
+- **Always on**: open mic, one key to mute/unmute.
+- **Voice activation (VAD)**: the mic opens when you speak, with a level meter to set the threshold and an RNNoise filter that ignores keyboard and mouse clicks.
+
+Portable `.exe`, no install, no admin rights, no keyboard hook, no internet. It never touches the game: it only presses the key you bound to push-to-talk (F13 by default, a key no keyboard has) and only while the match is in front. Written in Rust (egui, cpal, nnnoiseless, Raw Input + SendInput).
+
+Keywords: LoL voice chat macro, League of Legends push to talk, LoL PTT toggle, open mic, voice activation, voice activated push to talk, push to mute, LoL team voice, Riot voice chat, hotkey, Windows.
+
+---
+
+**Macro de voz do LoL (PT-BR).** O chat de voz do LoL só tem "apertar para falar". O League to Talk aperta essa tecla por você: liga e desliga com um toque, segura para calar, deixa aberto o tempo todo ou abre sozinho quando você fala (ativação por voz). No app, o nome que aparece é **Voz LoL**. Guia para quem vai usar: [dist/LEIA-ME.txt](dist/LEIA-ME.txt).
+
+![O guia da primeira vez e os ajustes](dist/prints-guia.png)
+
+## Para quem quer mexer no código
 
 ## Partes
 
@@ -19,7 +36,7 @@ App de bandeja do Windows, em Rust, que segura a tecla de "apertar para falar" d
 ./build-windows.sh -p voz-lol
 ```
 
-Sai em `target/x86_64-pc-windows-gnu/release/voz-lol.exe`. A cópia para entregar fica em `dist/`.
+Sai em `target/x86_64-pc-windows-gnu/release/voz-lol.exe`.
 
 ## Testes
 
