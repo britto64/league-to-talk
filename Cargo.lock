@@ -116,7 +116,7 @@ checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
 
 [[package]]
 name = "audio"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cpal",
  "hound",
@@ -1150,7 +1150,7 @@ dependencies = [
 
 [[package]]
 name = "league-to-talk"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "audio",
  "eframe",
@@ -1365,7 +1365,7 @@ checksum = "2bf50223579dc7cdcfb3bfcacf7069ff68243f8c363f62ffa99cf000a6b9c451"
 
 [[package]]
 name = "nucleo"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2347,7 +2347,7 @@ dependencies = [
 
 [[package]]
 name = "teclas"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "windows-sys 0.61.2",

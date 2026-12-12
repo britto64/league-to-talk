@@ -31,6 +31,12 @@ fn w(s: &str) -> Vec<u16> {
 
 pub fn main() {
     INICIO.with(|_| ());
+    // Posição e tamanho: LOL_FALSO_RET="x,y,largura,altura" (padrão 40,40,640,400).
+    let ret: Vec<i32> = std::env::var("LOL_FALSO_RET")
+        .ok()
+        .map(|v| v.split(',').filter_map(|n| n.trim().parse().ok()).collect())
+        .filter(|v: &Vec<i32>| v.len() == 4)
+        .unwrap_or_else(|| vec![40, 40, 640, 400]);
     let classe = w("RiotWindowClass");
     let titulo = w("League of Legends (TM) Client - falso");
     // SAFETY: Win32 padrão, ponteiros vivos durante as chamadas.
@@ -49,10 +55,10 @@ pub fn main() {
             classe.as_ptr(),
             titulo.as_ptr(),
             WS_OVERLAPPEDWINDOW | WS_VISIBLE,
-            40,
-            40,
-            640,
-            400,
+            ret[0],
+            ret[1],
+            ret[2],
+            ret[3],
             null_mut(),
             null_mut(),
             inst,
@@ -130,22 +136,66 @@ unsafe extern "system" fn proc_janela(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPAR
                     "async F13 {}",
                     if agora { "DESCE" } else { "SOBE " }
                 ));
+                // SAFETY: janela nossa.
+                unsafe { InvalidateRect(hwnd, null(), 1) };
             }
             0
         }
         WM_PAINT => {
             let mut ps = PAINTSTRUCT::default();
-            // SAFETY: pintura padrão da janela.
+            // Desenho genérico de "jogo": fundo escuro, círculo do microfone e uma frase.
+            // A cor segue o estado global da F13 (vale mesmo com outra janela na frente).
+            let falando = ASYNC.get() || APERTADA.get();
+            // SAFETY: pintura padrão da janela, objetos GDI criados e apagados aqui.
             unsafe {
                 let dc = BeginPaint(hwnd, &mut ps);
-                let cor = if APERTADA.get() {
-                    0x00ED80BE
-                } else {
-                    0x00505050
-                }; // BGR
-                let pincel = CreateSolidBrush(cor);
-                FillRect(dc, &ps.rcPaint, pincel);
+                let mut r = RECT::default();
+                GetClientRect(hwnd, &mut r);
+                let fundo = CreateSolidBrush(if falando { 0x00402A2E } else { 0x00261C18 }); // BGR
+                FillRect(dc, &r, fundo);
+                DeleteObject(fundo);
+                SetBkMode(dc, TRANSPARENT as i32);
+                let fonte = |tam: i32, peso: i32| {
+                    CreateFontW(tam, 0, 0, 0, peso, 0, 0, 0, 0, 0, 0, 4, 0, w("Tahoma").as_ptr())
+                };
+                // Canto: "partida simulada".
+                let f1 = fonte(16, 400);
+                let velha = SelectObject(dc, f1);
+                SetTextColor(dc, 0x00A0A0A0);
+                let mut canto = RECT { left: 16, top: 12, right: r.right, bottom: 40 };
+                let mut t = w("LoL · partida simulada");
+                DrawTextW(dc, t.as_mut_ptr(), -1, &mut canto, DT_LEFT | DT_SINGLELINE);
+                // Círculo do microfone.
+                let cx = r.right / 2;
+                let cy = r.bottom / 2 - 20;
+                let raio = 46;
+                let pincel = CreateSolidBrush(if falando { 0x00ED80BE } else { 0x00444444 });
+                let antigo_p = SelectObject(dc, pincel);
+                let antiga_c = SelectObject(dc, GetStockObject(NULL_PEN));
+                Ellipse(dc, cx - raio, cy - raio, cx + raio, cy + raio);
+                SelectObject(dc, antigo_p);
+                SelectObject(dc, antiga_c);
                 DeleteObject(pincel);
+                // Microfone desenhado com retângulos arredondados.
+                let branco = CreateSolidBrush(if falando { 0x001C1C1C } else { 0x00FFFFFF });
+                let ap = SelectObject(dc, branco);
+                let ac = SelectObject(dc, GetStockObject(NULL_PEN));
+                RoundRect(dc, cx - 11, cy - 26, cx + 11, cy + 10, 22, 22);
+                Rectangle(dc, cx - 2, cy + 14, cx + 2, cy + 26);
+                Rectangle(dc, cx - 12, cy + 24, cx + 12, cy + 28);
+                SelectObject(dc, ap);
+                SelectObject(dc, ac);
+                DeleteObject(branco);
+                // A frase.
+                let f2 = fonte(26, 700);
+                SelectObject(dc, f2);
+                SetTextColor(dc, if falando { 0x00ED80BE } else { 0x00B0B0B0 });
+                let mut linha = RECT { left: 0, top: cy + raio + 18, right: r.right, bottom: cy + raio + 56 };
+                let mut txt = w(if falando { "Seu time está te ouvindo" } else { "Microfone fechado" });
+                DrawTextW(dc, txt.as_mut_ptr(), -1, &mut linha, DT_CENTER | DT_SINGLELINE);
+                SelectObject(dc, velha);
+                DeleteObject(f1);
+                DeleteObject(f2);
                 EndPaint(hwnd, &ps);
             }
             0

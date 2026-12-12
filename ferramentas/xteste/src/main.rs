@@ -1,7 +1,8 @@
 //! xteste: controla uma tela X virtual (Xvfb) para testar o app no Wine.
 //!
 //! xteste mover X Y | clicar X Y | tecla CODIGO desce|sobe|toca | botao N desce|sobe|toca
-//! xteste print arquivo.png [x y largura altura] | janelas
+//! xteste print arquivo.png [x y largura altura] | janelas | fundo RRGGBB
+//! xteste gravar pasta x y largura altura quadros_por_segundo segundos
 
 use std::{env, thread, time::Duration};
 use x11rb::connection::Connection;
@@ -63,6 +64,38 @@ fn main() {
             enc.write_header().unwrap().write_image_data(&rgb).unwrap();
         }
         "janelas" => listar(&conn, raiz, 0),
+        "fundo" => {
+            // Cor do fundo da tela (RRGGBB), para os prints não ficarem com preto em volta.
+            let cor = u32::from_str_radix(&args[1], 16).expect("cor RRGGBB");
+            use x11rb::protocol::xproto::ChangeWindowAttributesAux;
+            conn.change_window_attributes(raiz, &ChangeWindowAttributesAux::new().background_pixel(cor)).unwrap();
+            conn.clear_area(false, raiz, 0, 0, 0, 0).unwrap();
+        }
+        "gravar" => {
+            // Quadros com o horário (ms desde 1970) no nome, para casar com os eventos.
+            let pasta = std::path::PathBuf::from(&args[1]);
+            std::fs::create_dir_all(&pasta).unwrap();
+            let (x, y, l, a) = (n(2) as i16, n(3) as i16, n(4) as u16, n(5) as u16);
+            let fps = n(6).max(1) as u64;
+            let fim = std::time::Instant::now() + Duration::from_secs(n(7) as u64);
+            let passo = Duration::from_millis(1000 / fps);
+            let mut proximo = std::time::Instant::now();
+            while std::time::Instant::now() < fim {
+                let img = conn.get_image(ImageFormat::Z_PIXMAP, raiz, x, y, l, a, !0).unwrap().reply().unwrap();
+                let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis();
+                let mut rgb = Vec::with_capacity(l as usize * a as usize * 3);
+                for px in img.data.chunks(4) {
+                    rgb.extend_from_slice(&[px[2], px[1], px[0]]);
+                }
+                let f = std::fs::File::create(pasta.join(format!("{ms}.png"))).unwrap();
+                let mut enc = png::Encoder::new(std::io::BufWriter::new(f), u32::from(l), u32::from(a));
+                enc.set_color(png::ColorType::Rgb);
+                enc.set_compression(png::Compression::Fast);
+                enc.write_header().unwrap().write_image_data(&rgb).unwrap();
+                proximo += passo;
+                thread::sleep(proximo.saturating_duration_since(std::time::Instant::now()));
+            }
+        }
         outro => panic!("comando desconhecido: {outro}"),
     }
     conn.flush().unwrap();

@@ -9,6 +9,8 @@
 - **Always on**: open mic, one key to mute/unmute.
 - **Voice activation (VAD)**: the mic opens when you speak, with a level meter to set the threshold and an RNNoise filter that ignores keyboard and mouse clicks.
 
+![League to Talk in use: toggle, push-to-mute and voice activation, with a simulated LoL window turning purple while your team hears you](docs/uso.gif)
+
 Portable `.exe`, no install, no admin rights, no keyboard hook, no internet. It never touches the game: it only presses the key you bound to push-to-talk (F13 by default, a key no keyboard has) and only while the match is in front. Written in Rust (egui, cpal, nnnoiseless, Raw Input + SendInput).
 
 Keywords: LoL voice chat macro, League of Legends push to talk, LoL PTT toggle, open mic, voice activation, voice activated push to talk, push to mute, LoL team voice, Riot voice chat, hotkey, Windows.
@@ -17,7 +19,11 @@ Keywords: LoL voice chat macro, League of Legends push to talk, LoL PTT toggle, 
 
 **Macro de voz do LoL (PT-BR).** O chat de voz do LoL só tem "apertar para falar". O League to Talk aperta essa tecla por você: liga e desliga com um toque, segura para calar, deixa aberto o tempo todo ou abre sozinho quando você fala (ativação por voz). Guia para quem vai usar: [dist/LEIA-ME.txt](dist/LEIA-ME.txt).
 
-![O guia da primeira vez e os ajustes](dist/prints-guia.png)
+O guia da primeira vez, de ponta a ponta:
+
+![Guia da primeira vez](docs/guia.gif)
+
+![O guia passo a passo e os ajustes](dist/prints-guia.png)
 
 ## Para quem quer mexer no código
 
@@ -49,7 +55,10 @@ testes/wine-ui.sh               # janela, bandeja, menu, --sair
 testes/wine-atalho.sh           # botão ▶ (gravar o atalho no LoL)
 testes/wine-guia.sh             # o guia da primeira vez, com o LoL falso aberto
 testes/guia-linux.sh            # prints de cada passo do guia (versão Linux)
+testes/wine-migracao.sh         # quem tinha a 0.1.0 ("Voz LoL") mantém a config
 testes/medir.sh                 # CPU, memória, bipe
+testes/gif/guia.sh              # grava o GIF do guia  (montar: testes/gif/montar.py)
+testes/gif/uso.sh               # grava o GIF do uso normal
 ```
 
 Tudo roda numa tela virtual (Xvfb), sem aparecer no monitor. Os testes do Wine precisam dos exemplos do crate `teclas`: `./build-windows.sh -p teclas --examples`.
