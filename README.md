@@ -1,6 +1,6 @@
 # League to Talk
 
-**[⬇ Download voz-lol.exe (Windows, v0.1.0 test build)](https://github.com/britto64/league-to-talk/releases/latest)** · [Report a problem / Avisar um problema](https://github.com/britto64/league-to-talk/issues/new)
+**[⬇ Download voz-lol.exe (Windows, v0.1.0 test build)](https://github.com/britto64/league-to-talk/releases/tag/v0.1.0)** · [Report a problem / Avisar um problema](https://github.com/britto64/league-to-talk/issues/new)
 
 **Push-to-talk macro for League of Legends voice chat.** LoL's team voice only has push-to-talk, and holding a key in the middle of a teamfight gets in the way. League to Talk is a small Windows tray app that holds the LoL push-to-talk key for you:
 
