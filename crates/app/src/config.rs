@@ -1,5 +1,5 @@
 //! O que fica salvo entre uma abertura e outra.
-//! Windows: %APPDATA%\VozLoL\config.json. Outros sistemas: ~/.config/vozlol.
+//! Windows: %APPDATA%\LeagueToTalk\config.json. Outros sistemas: ~/.config/league-to-talk.
 
 use nucleo::{AjustesVoz, Modo};
 use serde::{Deserialize, Serialize};
@@ -43,13 +43,13 @@ impl Default for Config {
 }
 
 fn pasta() -> Option<PathBuf> {
-    if let Some(p) = std::env::var_os("VOZLOL_PASTA") {
+    if let Some(p) = std::env::var_os("LTT_PASTA") {
         return Some(PathBuf::from(p));
     }
     if cfg!(windows) {
-        std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join("VozLoL"))
+        std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join("LeagueToTalk"))
     } else {
-        std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config").join("vozlol"))
+        std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config").join("league-to-talk"))
     }
 }
 
@@ -57,13 +57,37 @@ fn arquivo() -> Option<PathBuf> {
     pasta().map(|p| p.join("config.json"))
 }
 
+/// Onde a versão 0.1.0 (ainda com o nome "Voz LoL") guardava a config.
+fn arquivo_antigo() -> Option<PathBuf> {
+    if std::env::var_os("LTT_PASTA").is_some() {
+        return None; // testes: nada de pasta antiga
+    }
+    let dir = if cfg!(windows) {
+        std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join("VozLoL"))
+    } else {
+        std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config").join("vozlol"))
+    };
+    dir.map(|d| d.join("config.json"))
+}
+
 impl Config {
     /// Lê do disco; arquivo faltando ou estragado vira o padrão.
+    /// Na primeira vez com o nome novo, traz a config da pasta antiga.
     pub fn carregar() -> Self {
-        arquivo()
-            .and_then(|f| std::fs::read_to_string(f).ok())
-            .and_then(|t| serde_json::from_str(&t).ok())
-            .unwrap_or_default()
+        let ler = |f: Option<PathBuf>| {
+            f.and_then(|f| std::fs::read_to_string(f).ok())
+                .and_then(|t| serde_json::from_str::<Config>(&t).ok())
+        };
+        if let Some(c) = ler(arquivo()) {
+            return c;
+        }
+        match ler(arquivo_antigo()) {
+            Some(c) => {
+                c.salvar();
+                c
+            }
+            None => Config::default(),
+        }
     }
 
     /// Grava num arquivo temporário e troca, para nunca deixar meio arquivo.
@@ -106,9 +130,9 @@ mod tests {
 
     #[test]
     fn salva_e_carrega_numa_pasta() {
-        let dir = std::env::temp_dir().join(format!("vozlol-teste-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("league-to-talk-teste-{}", std::process::id()));
         // SAFETY: teste de thread única para variáveis de ambiente.
-        unsafe { std::env::set_var("VOZLOL_PASTA", &dir) };
+        unsafe { std::env::set_var("LTT_PASTA", &dir) };
         let c = Config {
             som: false,
             ..Config::default()

@@ -84,7 +84,7 @@ pub fn abrir(
     ao_quadro: impl FnMut(Quadro) + Send + 'static,
     ao_erro: impl FnMut(String) + Send + 'static,
 ) -> Result<Microfone, ErroMic> {
-    if let Some(arq) = std::env::var_os("VOZLOL_AUDIO_ARQUIVO") {
+    if let Some(arq) = std::env::var_os("LTT_AUDIO_ARQUIVO") {
         return abrir_arquivo(arq.into(), filtro, ao_quadro);
     }
     let host = cpal::default_host();

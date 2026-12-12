@@ -1,4 +1,4 @@
-//! Voz LoL: segura a tecla de "apertar para falar" do LoL por você.
+//! League to Talk: segura a tecla de "apertar para falar" do LoL por você.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 // Fora do Windows (só para testes) parte do código fica sem uso.
 #![cfg_attr(not(windows), allow(dead_code))]
@@ -23,6 +23,7 @@ fn main() {
     }
     let so_bandeja = std::env::args().any(|a| a == "--bandeja");
     let mut config = config::Config::carregar();
+    sistema::migrar_inicio_antigo();
     // O registro do Windows manda: a pessoa pode ter tirado pelo Gerenciador de Tarefas.
     config.iniciar_com_windows = sistema::iniciar_com_windows();
 

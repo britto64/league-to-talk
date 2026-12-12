@@ -1,5 +1,5 @@
 //! Autoteste para rodar no Wine: envia teclas e botões e confere se a escuta
-//! recebe cada um, na ordem certa. Rode com VOZLOL_ACEITAR_INJETADO=1.
+//! recebe cada um, na ordem certa. Rode com LTT_ACEITAR_INJETADO=1.
 
 use std::sync::mpsc;
 use std::time::{Duration, Instant};

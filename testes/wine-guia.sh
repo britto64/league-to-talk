@@ -2,13 +2,13 @@
 # O guia da primeira vez no Wine, com o "LoL falso" aberto.
 set -uo pipefail
 source "$(dirname "$0")/ambiente.sh"
-APP="$EX/voz-lol.exe"
-export VOZLOL_PASTA="$SAIDA/config-wguia"; rm -rf "$VOZLOL_PASTA"; mkdir -p "$VOZLOL_PASTA"
-export VOZLOL_AUDIO_ARQUIVO="$(winepath -w "$FALA" 2>/dev/null)"
+APP="$EX/league-to-talk.exe"
+export LTT_PASTA="$SAIDA/config-wguia"; rm -rf "$LTT_PASTA"; mkdir -p "$LTT_PASTA"
+export LTT_AUDIO_ARQUIVO="$(winepath -w "$FALA" 2>/dev/null)"
 FALHAS=0
 confere() { if [ "$2" = "$3" ]; then echo "OK   $1 ($3)"; else echo "ERRO $1: esperava $2, veio $3"; FALHAS=$((FALHAS+1)); fi; }
-cfg() { python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); print(eval(sys.argv[2]))" "$VOZLOL_PASTA/config.json" "$1" 2>/dev/null; }
-janela() { "$XT" janelas | grep "Voz LoL" | head -1 | awk '{print $2}'; }
+cfg() { python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); print(eval(sys.argv[2]))" "$LTT_PASTA/config.json" "$1" 2>/dev/null; }
+janela() { "$XT" janelas | grep "League to Talk" | head -1 | awk '{print $2}'; }
 
 wine "$EX/examples/lol_falso.exe" > "$SAIDA/lol-guia.log" 2>/dev/null &
 sleep 4

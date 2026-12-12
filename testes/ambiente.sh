@@ -3,7 +3,7 @@
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SAIDA="${SAIDA:-$RAIZ/testes/saida}"
 mkdir -p "$SAIDA"
-export WINEPREFIX="${WINEPREFIX:-$HOME/.cache/vozlol-wine}"
+export WINEPREFIX="${WINEPREFIX:-$HOME/.cache/league-to-talk-wine}"
 export WINEDLLOVERRIDES="mscoree,mshtml="
 export WINEDEBUG=-all
 export DISPLAY=:77
@@ -15,8 +15,8 @@ XVFB_PID=$!
 sleep 1
 # Processos do Wine começam com o caminho do .exe; ancorar no começo evita
 # casar com o próprio shell que rodou o teste (que só cita o nome no meio).
-app_vivo() { pgrep -f '^[^ ]*/voz-lol\.exe' >/dev/null; }
-matar_app() { pkill -f '^[^ ]*/voz-lol\.exe' 2>/dev/null; }
+app_vivo() { pgrep -f '^[^ ]*/league-to-talk\.exe' >/dev/null; }
+matar_app() { pkill -f '^[^ ]*/league-to-talk\.exe' 2>/dev/null; }
 parar_tudo() {
   matar_app; pkill -f '^[^ ]*/lol_falso\.exe' 2>/dev/null
   wineserver -k 2>/dev/null || true

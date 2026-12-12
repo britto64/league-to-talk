@@ -1,4 +1,4 @@
-//! Regras do Voz LoL, sem nada de Windows.
+//! Regras do League to Talk, sem nada de Windows.
 //!
 //! O [`Motor`] recebe o que acontece (a sua tecla, o volume do microfone, a
 //! janela do LoL na frente ou não, o relógio) e responde se a tecla do LoL tem

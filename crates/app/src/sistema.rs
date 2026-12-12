@@ -27,7 +27,9 @@ mod imp {
     };
 
     const CHAVE_RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
-    const NOME_RUN: &str = "VozLoL";
+    const NOME_RUN: &str = "LeagueToTalk";
+    /// Nome usado pela versão 0.1.0 ("Voz LoL").
+    const NOME_RUN_ANTIGO: &str = "VozLoL";
 
     pub(crate) fn w(s: impl AsRef<OsStr>) -> Vec<u16> {
         s.as_ref().encode_wide().chain(Some(0)).collect()
@@ -38,7 +40,7 @@ mod imp {
     pub fn primeira_copia(sair: bool) -> bool {
         // SAFETY: o mutex fica aberto até o processo acabar, de propósito.
         unsafe {
-            CreateMutexW(null(), 0, w("Local\\VozLoL").as_ptr());
+            CreateMutexW(null(), 0, w("Local\\LeagueToTalk").as_ptr());
             if GetLastError() != ERROR_ALREADY_EXISTS {
                 return true;
             }
@@ -67,6 +69,30 @@ mod imp {
                 null_mut(),
                 null_mut(),
             ) == ERROR_SUCCESS
+        }
+    }
+
+    /// Quem ligou "abrir com o Windows" na 0.1.0 tem uma entrada com o nome
+    /// antigo apontando para o .exe antigo: troca pela entrada nova.
+    pub fn migrar_inicio_antigo() {
+        let chave = w(CHAVE_RUN);
+        let antigo = w(NOME_RUN_ANTIGO);
+        // SAFETY: só a chave Run do próprio usuário.
+        let existia = unsafe {
+            RegGetValueW(
+                HKEY_CURRENT_USER,
+                chave.as_ptr(),
+                antigo.as_ptr(),
+                RRF_RT_REG_SZ,
+                null_mut(),
+                null_mut(),
+                null_mut(),
+            ) == ERROR_SUCCESS
+        };
+        if existia {
+            // SAFETY: idem.
+            unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, chave.as_ptr(), antigo.as_ptr()) };
+            definir_iniciar_com_windows(true);
         }
     }
 
@@ -176,6 +202,7 @@ mod imp {
         false
     }
     pub fn definir_iniciar_com_windows(_ligado: bool) {}
+    pub fn migrar_inicio_antigo() {}
     pub fn area_livre() -> Option<Area> {
         None
     }
@@ -184,7 +211,7 @@ mod imp {
         1.0
     }
     pub fn animacoes_ligadas() -> bool {
-        std::env::var_os("VOZLOL_SEM_ANIMACAO").is_none()
+        std::env::var_os("LTT_SEM_ANIMACAO").is_none()
     }
     pub fn arredondar_janela(_cc: &eframe::CreationContext<'_>) {}
 }

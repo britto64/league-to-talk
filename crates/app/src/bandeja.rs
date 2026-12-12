@@ -5,7 +5,7 @@
 //! mensagens dela (é a mesma thread), então o ícone funciona o tempo todo.
 
 /// Classe da janela invisível (a segunda cópia do app procura por ela).
-pub const CLASSE: &str = "VozLoLBandeja";
+pub const CLASSE: &str = "LeagueToTalkBandeja";
 
 #[cfg(windows)]
 pub use imp::*;
@@ -143,11 +143,14 @@ mod imp {
 
     fn dica() -> String {
         let Some(e) = ESTADO.get() else {
-            return "Voz LoL".into();
+            return "League to Talk".into();
         };
         let d = e.dados();
         let estado = if d.vivo.apertada { "falando" } else { "calado" };
-        format!("Voz LoL · {} · {estado}", ui::nome_modo(d.config.modo))
+        format!(
+            "League to Talk · {} · {estado}",
+            ui::nome_modo(d.config.modo)
+        )
     }
 
     unsafe fn criar_icones() {
@@ -263,7 +266,7 @@ mod imp {
                 0
             }
             WM_SAIR | WM_ENDSESSION => {
-                // `voz-lol.exe --sair` ou o Windows desligando: sai soltando a tecla.
+                // `league-to-talk.exe --sair` ou o Windows desligando: sai soltando a tecla.
                 if msg == WM_SAIR || wp != 0 {
                     controle::pedir_sair();
                     acordar_janela();

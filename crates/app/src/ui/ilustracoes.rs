@@ -209,7 +209,7 @@ pub fn fluxo(ui: &Ui, r: Rect, sua: &str, ic_sua: Icone, lol: &str, tempo: f32) 
     ));
     icone(ui, Icone::Som, c4, 22.0, TEXTO);
 
-    for (i, rotulo) in ["você", "Voz LoL", "LoL", "time"].iter().enumerate() {
+    for (i, rotulo) in ["você", "League to Talk", "LoL", "time"].iter().enumerate() {
         p.text(
             pos2(centros[i].x, r.max.y - 6.0),
             Align2::CENTER_BOTTOM,

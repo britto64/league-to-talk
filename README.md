@@ -1,6 +1,6 @@
 # League to Talk
 
-**[⬇ Download voz-lol.exe (Windows, v0.1.0 test build)](https://github.com/britto64/league-to-talk/releases/tag/v0.1.0)** · [Report a problem / Avisar um problema](https://github.com/britto64/league-to-talk/issues/new)
+**[⬇ Download (Windows, test build)](https://github.com/britto64/league-to-talk/releases)** · [Report a problem / Avisar um problema](https://github.com/britto64/league-to-talk/issues/new)
 
 **Push-to-talk macro for League of Legends voice chat.** LoL's team voice only has push-to-talk, and holding a key in the middle of a teamfight gets in the way. League to Talk is a small Windows tray app that holds the LoL push-to-talk key for you:
 
@@ -15,7 +15,7 @@ Keywords: LoL voice chat macro, League of Legends push to talk, LoL PTT toggle, 
 
 ---
 
-**Macro de voz do LoL (PT-BR).** O chat de voz do LoL só tem "apertar para falar". O League to Talk aperta essa tecla por você: liga e desliga com um toque, segura para calar, deixa aberto o tempo todo ou abre sozinho quando você fala (ativação por voz). No app, o nome que aparece é **Voz LoL**. Guia para quem vai usar: [dist/LEIA-ME.txt](dist/LEIA-ME.txt).
+**Macro de voz do LoL (PT-BR).** O chat de voz do LoL só tem "apertar para falar". O League to Talk aperta essa tecla por você: liga e desliga com um toque, segura para calar, deixa aberto o tempo todo ou abre sozinho quando você fala (ativação por voz). Guia para quem vai usar: [dist/LEIA-ME.txt](dist/LEIA-ME.txt).
 
 ![O guia da primeira vez e os ajustes](dist/prints-guia.png)
 
@@ -35,10 +35,10 @@ Keywords: LoL voice chat macro, League of Legends push to talk, LoL PTT toggle, 
 ## Gerar o .exe (no Arch)
 
 ```bash
-./build-windows.sh -p voz-lol
+./build-windows.sh -p league-to-talk
 ```
 
-Sai em `target/x86_64-pc-windows-gnu/release/voz-lol.exe`.
+Sai em `target/x86_64-pc-windows-gnu/release/league-to-talk.exe`.
 
 ## Testes
 
@@ -54,7 +54,7 @@ testes/medir.sh                 # CPU, memória, bipe
 
 Tudo roda numa tela virtual (Xvfb), sem aparecer no monitor. Os testes do Wine precisam dos exemplos do crate `teclas`: `./build-windows.sh -p teclas --examples`.
 
-Variáveis só para teste: `VOZLOL_AUDIO_ARQUIVO` (um .wav no lugar do microfone), `VOZLOL_PASTA` (pasta da config), `VOZLOL_FICAR_ABERTA` (a janela não fecha ao perder o foco), `VOZLOL_JANELA_LOL` (classe da janela tratada como o LoL), `VOZLOL_ACEITAR_INJETADO` (aceitar teclas enviadas por programa), `VOZLOL_DEPURAR_QUADROS`.
+Variáveis só para teste: `LTT_AUDIO_ARQUIVO` (um .wav no lugar do microfone), `LTT_PASTA` (pasta da config), `LTT_FICAR_ABERTA` (a janela não fecha ao perder o foco), `LTT_JANELA_LOL` (classe da janela tratada como o LoL), `LTT_ACEITAR_INJETADO` (aceitar teclas enviadas por programa), `LTT_DEPURAR_QUADROS`.
 
 ## O que ainda não foi provado
 

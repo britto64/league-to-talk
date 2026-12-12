@@ -6,8 +6,8 @@ use std::process::Command;
 
 fn main() {
     let raiz = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("../..");
-    let ico = raiz.join("assets/voz-lol.ico");
-    let manifesto = raiz.join("assets/voz-lol.manifest");
+    let ico = raiz.join("assets/league-to-talk.ico");
+    let manifesto = raiz.join("assets/league-to-talk.manifest");
     println!("cargo:rerun-if-changed={}", ico.display());
     println!("cargo:rerun-if-changed={}", manifesto.display());
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
@@ -22,8 +22,8 @@ fn main() {
         .collect::<Vec<_>>()
         .join(",");
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap());
-    let rc = out.join("voz-lol.rc");
-    let res = out.join("voz-lol.res");
+    let rc = out.join("league-to-talk.rc");
+    let res = out.join("league-to-talk.res");
     let texto = format!(
         r#"1 ICON "{ico}"
 1 24 "{manifesto}"
@@ -38,11 +38,11 @@ BEGIN
     BLOCK "041604B0"
     BEGIN
       VALUE "CompanyName", "Brittico"
-      VALUE "FileDescription", "Voz LoL - aperta o falar do LoL por voce"
+      VALUE "FileDescription", "League to Talk - aperta o falar do LoL por voce"
       VALUE "FileVersion", "{versao}"
-      VALUE "InternalName", "voz-lol"
-      VALUE "OriginalFilename", "voz-lol.exe"
-      VALUE "ProductName", "Voz LoL"
+      VALUE "InternalName", "league-to-talk"
+      VALUE "OriginalFilename", "league-to-talk.exe"
+      VALUE "ProductName", "League to Talk"
       VALUE "ProductVersion", "{versao}"
     END
   END

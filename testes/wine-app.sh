@@ -3,9 +3,9 @@
 # controlando a F13 do "LoL falso" em cada modo. Mouse 4 = botão 8 do X.
 set -uo pipefail
 source "$(dirname "$0")/ambiente.sh"
-APP="$EX/voz-lol.exe"
+APP="$EX/league-to-talk.exe"
 LOL="$EX/examples/lol_falso.exe"
-export VOZLOL_PASTA="$SAIDA/config-wine"
+export LTT_PASTA="$SAIDA/config-wine"
 FALHAS=0
 
 # Conta quantas vezes a F13 desceu/subiu no LoL falso desde a linha $1.
@@ -17,8 +17,8 @@ confere() { # nome esperado obtido
   if [ "$2" = "$3" ]; then echo "OK   $1 ($3)"; else echo "ERRO $1: esperava $2, veio $3"; FALHAS=$((FALHAS+1)); fi
 }
 abrir_app() { # modo [extra]
-  mkdir -p "$VOZLOL_PASTA"
-  echo "{\"modo\":\"$1\",\"som\":false,\"configurado\":true}" > "$VOZLOL_PASTA/config.json"
+  mkdir -p "$LTT_PASTA"
+  echo "{\"modo\":\"$1\",\"som\":false,\"configurado\":true}" > "$LTT_PASTA/config.json"
   wine "$APP" --bandeja > "$SAIDA/app-$1.log" 2>&1 &
   sleep 3
 }
@@ -73,7 +73,7 @@ fechar_app
 
 echo "== Pela voz (fala sintética no lugar do microfone)"
 n=$(linhas)
-VOZLOL_AUDIO_ARQUIVO="$(winepath -w "$FALA" 2>/dev/null)" abrir_app Voz
+LTT_AUDIO_ARQUIVO="$(winepath -w "$FALA" 2>/dev/null)" abrir_app Voz
 "$XT" clicar 300 250
 sleep 9
 ABRIU=$(f13 $n DESCE); FECHOU=$(f13 $n SOBE)

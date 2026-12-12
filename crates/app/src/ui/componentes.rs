@@ -380,7 +380,7 @@ pub fn card<R>(ui: &mut Ui, fundo: Color32, conteudo: impl FnOnce(&mut Ui) -> R)
 
 /// Id estável para animações de um lugar da tela.
 pub fn id(nome: &str) -> Id {
-    Id::NULL.with(("vozlol", nome))
+    Id::NULL.with(("league-to-talk", nome))
 }
 
 /// Interruptor liga/desliga (trilho roxo = ligado).

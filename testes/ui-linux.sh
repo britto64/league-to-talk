@@ -4,9 +4,9 @@
 set -uo pipefail
 source "$(dirname "$0")/ambiente.sh"
 MODO="${1:-Alternar}"
-export VOZLOL_PASTA="$SAIDA/config-linux"; mkdir -p "$VOZLOL_PASTA"
-echo "{\"modo\":\"$MODO\",\"configurado\":true}" > "$VOZLOL_PASTA/config.json"
-VOZLOL_AUDIO_ARQUIVO="$FALA" VOZLOL_FICAR_ABERTA=1 "$RAIZ/target/debug/voz-lol" > "$SAIDA/ui-linux.log" 2>&1 &
+export LTT_PASTA="$SAIDA/config-linux"; mkdir -p "$LTT_PASTA"
+echo "{\"modo\":\"$MODO\",\"configurado\":true}" > "$LTT_PASTA/config.json"
+LTT_AUDIO_ARQUIVO="$FALA" LTT_FICAR_ABERTA=1 "$RAIZ/target/debug/league-to-talk" > "$SAIDA/ui-linux.log" 2>&1 &
 sleep 5
 "$XT" janelas | head -5
 "$XT" print "$SAIDA/ui-$MODO.png" 0 0 1280 800

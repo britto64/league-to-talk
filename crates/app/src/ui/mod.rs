@@ -45,7 +45,7 @@ pub fn abrir(estado: &Estado) {
     let largura = LARGURA;
     let altura = 420.0;
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title("Voz LoL")
+        .with_title("League to Talk")
         .with_inner_size([largura, altura])
         .with_decorations(false)
         .with_resizable(false)
@@ -70,7 +70,7 @@ pub fn abrir(estado: &Estado) {
     controle::marcar_aberta(true);
     let estado2 = estado.clone();
     let r = eframe::run_native(
-        "Voz LoL",
+        "League to Talk",
         opcoes,
         Box::new(move |cc| {
             egui_extras::install_image_loaders(&cc.egui_ctx);
@@ -141,7 +141,7 @@ impl eframe::App for Janela {
         if foco == Some(true) {
             self.teve_foco = true;
         }
-        let ficar = std::env::var_os("VOZLOL_FICAR_ABERTA").is_some();
+        let ficar = std::env::var_os("LTT_FICAR_ABERTA").is_some();
         // No guia a pessoa vai e volta do LoL: a janela não pode sumir.
         let no_guia = matches!(self.tela, Tela::Guia(_));
         let ocupada = no_guia || {
@@ -164,7 +164,7 @@ impl eframe::App for Janela {
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
-        if std::env::var_os("VOZLOL_DEPURAR_QUADROS").is_some() {
+        if std::env::var_os("LTT_DEPURAR_QUADROS").is_some() {
             eprintln!("quadro {:?}", ctx.repaint_causes());
         }
         // Sem animação de entrada: é uma janela que se abre muitas vezes por dia
@@ -377,7 +377,7 @@ impl Janela {
                 0.0,
             )
             .on_hover_text(
-                "O LoL está aberto como administrador. Abra o Voz LoL como administrador também.",
+                "O LoL está aberto como administrador. Abra o League to Talk como administrador também.",
             );
         }
 

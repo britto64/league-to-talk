@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Gera o .exe de Windows aqui no Arch, usando o Zig só como linker (sem mingw, sem sudo).
-# Uso: ./build-windows.sh [pacote]   (padrão: voz-lol)
+# Uso: ./build-windows.sh [pacote]   (padrão: league-to-talk)
 set -euo pipefail
 cd "$(dirname "$0")"
 ZIG_DIR="$(realpath ../4.Ferramentas/zig-0.15.2/zig-x86_64-linux-0.15.2)"

@@ -128,13 +128,13 @@ mod tests {
     }
 }
 
-/// Gera os PNGs do ícone do .exe: `VOZLOL_ICONE_SAIDA=pasta cargo test -p voz-lol -- --ignored gerar_pngs`.
+/// Gera os PNGs do ícone do .exe: `LTT_ICONE_SAIDA=pasta cargo test -p league-to-talk -- --ignored gerar_pngs`.
 #[cfg(test)]
 mod gerar {
     #[test]
-    #[ignore = "só para regerar assets/voz-lol.ico"]
+    #[ignore = "só para regerar assets/league-to-talk.ico"]
     fn gerar_pngs() {
-        let pasta = std::path::PathBuf::from(std::env::var("VOZLOL_ICONE_SAIDA").expect("pasta"));
+        let pasta = std::path::PathBuf::from(std::env::var("LTT_ICONE_SAIDA").expect("pasta"));
         for lado in [16u32, 20, 24, 32, 40, 48, 64, 128, 256] {
             let rgba = super::rgba(super::EstadoIcone::Falando, lado);
             let mut tela = resvg::tiny_skia::Pixmap::new(lado, lado).unwrap();

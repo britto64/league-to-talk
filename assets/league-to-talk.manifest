@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity type="win32" name="Brittico.VozLoL" version="0.1.0.0"/>
-  <description>Voz LoL</description>
+  <assemblyIdentity type="win32" name="Brittico.LeagueToTalk" version="0.1.0.0"/>
+  <description>League to Talk</description>
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
     <security>
       <requestedPrivileges>

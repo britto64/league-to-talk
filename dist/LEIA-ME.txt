@@ -1,24 +1,24 @@
-VOZ LOL
-=======
+LEAGUE TO TALK
+==============
 
-O chat de voz do LoL só tem "apertar para falar". O Voz LoL aperta essa
+O chat de voz do LoL só tem "apertar para falar". O League to Talk aperta essa
 tecla por você: liga e desliga com um toque, segura para calar, deixa aberto
 o tempo todo ou abre sozinho quando você fala.
 
-Não precisa instalar. É só abrir o voz-lol.exe. Ele fica perto do relógio,
+Não precisa instalar. É só abrir o league-to-talk.exe. Ele fica perto do relógio,
 na bandeja do Windows.
 
 
 COMO LIGAR (uma vez só)
 -----------------------
 
-Na primeira vez, o Voz LoL abre um guia de 5 passos com desenhos:
+Na primeira vez, o League to Talk abre um guia de 5 passos com desenhos:
 como funciona, a sua tecla, o que fazer no LoL, o seu modo e onde ele fica.
 Siga o guia. Para ver de novo: engrenagem (no alto) > "Ver o guia de novo".
 
 O passo do LoL, resumido: aperte "Enviar F13" no guia, volte para o LoL,
 abra as configurações, clique no campo do "apertar para falar" do chat de
-voz e espere. Quando a contagem acabar, o Voz LoL "aperta" a F13 e o LoL
+voz e espere. Quando a contagem acabar, o League to Talk "aperta" a F13 e o LoL
 grava esse atalho. A F13 não existe no seu teclado, então nunca atrapalha.
 Se o LoL não aceitar a F13, toque em "Tecla no LoL: F13" e aperte outra
 tecla que você nunca usa.
@@ -49,15 +49,15 @@ SE ALGO DER ERRADO
 - "Microfone bloqueado": clique no aviso. Ele abre a configuração do Windows;
   ligue "Permitir que aplicativos da área de trabalho acessem o microfone".
 - "O Windows bloqueou a tecla": o LoL está aberto como administrador. Abra
-  o Voz LoL como administrador também (botão direito > Executar como
+  o League to Talk como administrador também (botão direito > Executar como
   administrador).
 - O Windows Defender ou o SmartScreen avisaram: o programa não tem
   assinatura digital (ela é paga). Ele não usa internet, não instala nada e
   não pede administrador.
 
-O Voz LoL não mexe no jogo: não lê a memória do LoL nem desenha por cima
+O League to Talk não mexe no jogo: não lê a memória do LoL nem desenha por cima
 dele. Ele só aperta a tecla que você ligou no "apertar para falar". Mesmo
 assim, a Riot não dá garantia para programas de terceiros. Use por sua conta.
 
-As configurações ficam em %APPDATA%\VozLoL\config.json.
+As configurações ficam em %APPDATA%\LeagueToTalk\config.json.
 Para fechar de vez: botão direito no ícone > Sair.

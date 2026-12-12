@@ -1,5 +1,5 @@
 [package]
-name = "voz-lol"
+name = "league-to-talk"
 version.workspace = true
 edition.workspace = true
 description = "Segura a tecla de apertar para falar do LoL por você."

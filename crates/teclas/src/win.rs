@@ -49,7 +49,7 @@ fn texto(s: &str) -> Vec<u16> {
 
 /// Para testes no Wine: aceitar teclas enviadas por outro programa.
 fn aceitar_injetado() -> bool {
-    std::env::var_os("VOZLOL_ACEITAR_INJETADO").is_some()
+    std::env::var_os("LTT_ACEITAR_INJETADO").is_some()
 }
 
 pub(crate) fn nome_do_sistema(scan: u16, estendida: bool) -> Option<String> {
@@ -72,7 +72,7 @@ pub struct Escuta {
 impl Escuta {
     /// Cria a janela invisível nesta thread e começa a ouvir.
     pub fn criar(ao_evento: Box<dyn FnMut(EventoTecla)>) -> Result<Self, String> {
-        let classe = texto("VozLoLEscuta");
+        let classe = texto("LeagueToTalkEscuta");
         // SAFETY: chamadas Win32 com ponteiros para buffers vivos durante a chamada.
         let hwnd = unsafe {
             let instancia = GetModuleHandleW(null());
@@ -366,7 +366,7 @@ pub fn lol_na_frente() -> bool {
     }
     static CLASSE_LOL: std::sync::OnceLock<String> = std::sync::OnceLock::new();
     let classe_lol = CLASSE_LOL.get_or_init(|| {
-        std::env::var("VOZLOL_JANELA_LOL").unwrap_or_else(|_| "RiotWindowClass".into())
+        std::env::var("LTT_JANELA_LOL").unwrap_or_else(|_| "RiotWindowClass".into())
     });
     let mut buf = [0u16; 128];
     // SAFETY: buffer de 128 u16.
