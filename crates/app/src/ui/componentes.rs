@@ -24,6 +24,13 @@ pub enum Icone {
     SomOff,
     Ligar,
     Confirmar,
+    Ajustes,
+    Voltar,
+    Avancar,
+    Repetir,
+    Relogio,
+    Clique,
+    Monitor,
 }
 
 impl Icone {
@@ -46,6 +53,13 @@ impl Icone {
             Icone::SomOff => egui::include_image!("../../../../assets/icones/volume-off.svg"),
             Icone::Ligar => egui::include_image!("../../../../assets/icones/power.svg"),
             Icone::Confirmar => egui::include_image!("../../../../assets/icones/check.svg"),
+            Icone::Ajustes => egui::include_image!("../../../../assets/icones/settings.svg"),
+            Icone::Voltar => egui::include_image!("../../../../assets/icones/arrow-left.svg"),
+            Icone::Avancar => egui::include_image!("../../../../assets/icones/arrow-right.svg"),
+            Icone::Repetir => egui::include_image!("../../../../assets/icones/repeat.svg"),
+            Icone::Relogio => egui::include_image!("../../../../assets/icones/timer.svg"),
+            Icone::Clique => egui::include_image!("../../../../assets/icones/cursor-click.svg"),
+            Icone::Monitor => egui::include_image!("../../../../assets/icones/monitor.svg"),
         }
     }
 }
@@ -250,33 +264,6 @@ pub fn card_modo(
     resp
 }
 
-/// Interruptor em forma de chip (ícone + rótulo curto) para o card escuro.
-pub fn chip(
-    ui: &mut Ui,
-    ic: Icone,
-    rotulo: &str,
-    ligado: bool,
-    largura: f32,
-    dica: &str,
-) -> Response {
-    let (r, resp) = ui.allocate_exact_size(vec2(largura, 36.0), Sense::click());
-    let t = ui
-        .ctx()
-        .animate_bool_with_time_and_easing(resp.id.with("liga"), ligado, 0.2, suave);
-    let s = escala_toque(ui, &resp);
-    let r = escalar(r, s);
-    let fundo = misturar(ESCURO_CHIP, ROXO, t);
-    let cor = misturar(TEXTO_CLARO, TEXTO, t);
-    let p = ui.painter();
-    p.rect_filled(r, CornerRadius::same(255), fundo);
-    let gal = p.layout_no_wrap(rotulo.to_owned(), fonte_media(12.5), cor);
-    let total = 16.0 + 6.0 + gal.size().x;
-    let x = r.center().x - total / 2.0;
-    icone(ui, ic, pos2(x + 8.0, r.center().y), 16.0, cor);
-    p.galley(pos2(x + 22.0, r.center().y - gal.size().y / 2.0), gal, cor);
-    resp.on_hover_text(dica)
-}
-
 /// Medidor de blocos com o limite arrastável. Devolve o limite novo, se mudou.
 pub fn medidor(ui: &mut Ui, historico: &[f32], limite_db: f32, ativo: bool) -> Option<f32> {
     const LINHAS: usize = 7;
@@ -358,6 +345,26 @@ pub fn titulo(ui: &mut Ui, normal: &str, forte: &str) {
     ui.label(job);
 }
 
+/// Como [`titulo`], mas diminui a letra (até 18) para caber em `max` de largura.
+pub fn titulo_ajustado(ui: &mut Ui, normal: &str, forte: &str, max: f32) {
+    let mut tam = 26.0;
+    loop {
+        let mut job = egui::text::LayoutJob::default();
+        job.append(normal, 0.0, egui::TextFormat::simple(fonte(tam), TEXTO));
+        job.append(
+            forte,
+            0.0,
+            egui::TextFormat::simple(fonte_forte(tam), TEXTO),
+        );
+        let gal = ui.painter().layout_job(job.clone());
+        if gal.size().x <= max || tam <= 18.0 {
+            ui.label(job);
+            return;
+        }
+        tam -= 1.0;
+    }
+}
+
 /// Card arredondado com margem interna; devolve o que o conteúdo devolver.
 pub fn card<R>(ui: &mut Ui, fundo: Color32, conteudo: impl FnOnce(&mut Ui) -> R) -> R {
     egui::Frame::new()
@@ -374,4 +381,149 @@ pub fn card<R>(ui: &mut Ui, fundo: Color32, conteudo: impl FnOnce(&mut Ui) -> R)
 /// Id estável para animações de um lugar da tela.
 pub fn id(nome: &str) -> Id {
     Id::NULL.with(("vozlol", nome))
+}
+
+/// Interruptor liga/desliga (trilho roxo = ligado).
+pub fn interruptor(ui: &mut Ui, ligado: bool) -> Response {
+    let (r, resp) = ui.allocate_exact_size(vec2(44.0, 26.0), Sense::click());
+    let t = ui
+        .ctx()
+        .animate_bool_with_time_and_easing(resp.id.with("liga"), ligado, 0.2, suave);
+    let p = ui.painter();
+    p.rect_filled(r, CornerRadius::same(255), misturar(ESCURO_CHIP, ROXO, t));
+    let x = egui::lerp(r.min.x + 13.0..=r.max.x - 13.0, t);
+    p.circle_filled(
+        pos2(x, r.center().y),
+        10.0,
+        misturar(TEXTO_CLARO_2, BRANCO, t),
+    );
+    resp
+}
+
+/// Linha de ajuste no card escuro: ícone, título, uma dica curta e o interruptor.
+/// A linha inteira é clicável.
+pub fn linha_ajuste(ui: &mut Ui, ic: Icone, titulo: &str, dica: &str, ligado: bool) -> Response {
+    let largura = ui.available_width();
+    let (r, resp) = ui.allocate_exact_size(vec2(largura, 44.0), Sense::click());
+    let p = ui.painter();
+    let centro_ic = pos2(r.min.x + 18.0, r.center().y);
+    p.circle_filled(centro_ic, 18.0, ESCURO_CHIP);
+    icone(ui, ic, centro_ic, 18.0, TEXTO_CLARO);
+    p.text(
+        pos2(r.min.x + 46.0, r.center().y - 9.0),
+        Align2::LEFT_CENTER,
+        titulo,
+        fonte_media(14.0),
+        TEXTO_CLARO,
+    );
+    p.text(
+        pos2(r.min.x + 46.0, r.center().y + 10.0),
+        Align2::LEFT_CENTER,
+        dica,
+        fonte(12.0),
+        TEXTO_CLARO_2,
+    );
+    // O interruptor desenhado por cima, na direita (o clique vale para a linha toda).
+    let sw = Rect::from_min_size(pos2(r.max.x - 44.0, r.center().y - 13.0), vec2(44.0, 26.0));
+    let mut filho = ui.new_child(egui::UiBuilder::new().max_rect(sw));
+    let clique_sw = interruptor(&mut filho, ligado);
+    resp.union(clique_sw)
+}
+
+/// Botão grande escuro com a seta num círculo branco (o "Lets start!" do print).
+pub fn botao_grande(ui: &mut Ui, texto: &str, ic: Icone, largura: f32) -> Response {
+    let (r, resp) = ui.allocate_exact_size(vec2(largura, 52.0), Sense::click());
+    let s = escala_toque(ui, &resp);
+    let hover = ui
+        .ctx()
+        .animate_bool_with_time(resp.id.with("hover"), resp.hovered(), 0.12);
+    let r = escalar(r, s);
+    let p = ui.painter();
+    p.rect_filled(
+        r,
+        CornerRadius::same(255),
+        misturar(ESCURO, Color32::BLACK, 0.3 * hover),
+    );
+    p.text(
+        pos2(r.min.x + 22.0, r.center().y),
+        Align2::LEFT_CENTER,
+        texto,
+        fonte_media(16.0),
+        TEXTO_CLARO,
+    );
+    let c = pos2(r.max.x - 26.0, r.center().y);
+    p.circle_filled(c, 20.0, BRANCO);
+    icone(ui, ic, c, 20.0, TEXTO);
+    resp
+}
+
+/// Pontinhos de progresso: o atual vira uma pílula roxa.
+pub fn pontos(ui: &mut Ui, total: usize, atual: usize) {
+    let largura = total as f32 * 8.0 + (total as f32 - 1.0) * 6.0 + 14.0;
+    let (r, _) = ui.allocate_exact_size(vec2(largura, BOTAO), Sense::hover());
+    let mut x = r.min.x;
+    for i in 0..total {
+        let t = ui.ctx().animate_bool_with_time_and_easing(
+            id("ponto").with(i),
+            i == atual,
+            0.25,
+            suave,
+        );
+        let w = 8.0 + 14.0 * t;
+        let pr = Rect::from_min_size(pos2(x, r.center().y - 4.0), vec2(w, 8.0));
+        let cor = if i < atual {
+            ROXO_CLARO
+        } else {
+            misturar(CINZA_FORTE, ROXO, t)
+        };
+        ui.painter().rect_filled(pr, CornerRadius::same(255), cor);
+        x += w + 6.0;
+    }
+}
+
+/// Uma tecla desenhada (com a "borda de baixo" das teclas de verdade).
+pub fn tecla_desenhada(
+    ui: &Ui,
+    r: Rect,
+    texto: &str,
+    ic: Option<Icone>,
+    cor: Color32,
+    cor_texto: Color32,
+) {
+    let p = ui.painter();
+    let base = r.translate(vec2(0.0, 4.0));
+    p.rect_filled(
+        base,
+        CornerRadius::same(14),
+        misturar(cor, Color32::BLACK, 0.25),
+    );
+    p.rect_filled(r, CornerRadius::same(14), cor);
+    let tam = (r.height() * 0.28).clamp(12.0, 26.0);
+    match ic {
+        Some(ic) => {
+            icone(
+                ui,
+                ic,
+                pos2(r.center().x, r.center().y - tam * 0.55),
+                tam,
+                cor_texto,
+            );
+            p.text(
+                pos2(r.center().x, r.center().y + tam * 0.6),
+                Align2::CENTER_CENTER,
+                texto,
+                fonte_forte(tam * 0.72),
+                cor_texto,
+            );
+        }
+        None => {
+            p.text(
+                r.center(),
+                Align2::CENTER_CENTER,
+                texto,
+                fonte_forte(tam),
+                cor_texto,
+            );
+        }
+    }
 }

@@ -1,6 +1,8 @@
 //! A janela que abre pela bandeja.
 
 pub mod componentes;
+mod guia;
+mod ilustracoes;
 pub mod tema;
 
 use crate::estado::{Alvo, Comando, Estado};
@@ -86,8 +88,17 @@ pub fn abrir(estado: &Estado) {
     controle::marcar_aberta(false);
 }
 
+/// Qual tela a janela mostra.
+#[derive(Debug)]
+enum Tela {
+    Principal,
+    Ajustes,
+    Guia(guia::Guia),
+}
+
 struct Janela {
     estado: Estado,
+    tela: Tela,
     teve_foco: bool,
     altura: f32,
     animar: bool,
@@ -95,8 +106,14 @@ struct Janela {
 
 impl Janela {
     fn new(estado: Estado) -> Self {
+        let configurado = estado.dados().config.configurado;
         Self {
             estado,
+            tela: if configurado {
+                Tela::Principal
+            } else {
+                Tela::Guia(guia::Guia::new())
+            },
             teve_foco: false,
             altura: 420.0,
             animar: sistema::animacoes_ligadas(),
@@ -125,7 +142,9 @@ impl eframe::App for Janela {
             self.teve_foco = true;
         }
         let ficar = std::env::var_os("VOZLOL_FICAR_ABERTA").is_some();
-        let ocupada = {
+        // No guia a pessoa vai e volta do LoL: a janela não pode sumir.
+        let no_guia = matches!(self.tela, Tela::Guia(_));
+        let ocupada = no_guia || {
             let d = self.estado.dados();
             d.vivo.capturando.is_some() || d.vivo.teste_em.is_some()
         };
@@ -194,6 +213,78 @@ impl Janela {
             let d = self.estado.dados();
             (d.config.clone(), d.vivo.clone())
         };
+        match &mut self.tela {
+            Tela::Principal => self.principal(ui, &cfg, &vivo),
+            Tela::Ajustes => self.ajustes(ui, &cfg),
+            Tela::Guia(g) => {
+                if g.mostrar(ui, &self.estado, &cfg, &vivo, self.animar) == guia::Saida::Terminou {
+                    self.estado.mudar_config(|c| c.configurado = true);
+                    self.tela = Tela::Principal;
+                }
+            }
+        }
+    }
+
+    fn ajustes(&mut self, ui: &mut egui::Ui, cfg: &crate::config::Config) {
+        ui.horizontal(|ui| {
+            if botao_redondo(ui, Icone::Voltar, CINZA, TEXTO, "Voltar").clicked() {
+                self.tela = Tela::Principal;
+            }
+            ui.add_space(4.0);
+            titulo(ui, "", "Ajustes");
+        });
+        ui.add_space(ESPACO_GRUPO);
+        card(ui, ESCURO, |ui| {
+            ui.spacing_mut().item_spacing.y = 12.0;
+            if linha_ajuste(
+                ui,
+                Icone::Controle,
+                "Só durante a partida",
+                "Fora do LoL, nada é apertado",
+                cfg.so_no_lol,
+            )
+            .clicked()
+            {
+                self.estado.mudar_config(|c| c.so_no_lol = !c.so_no_lol);
+            }
+            let ic = if cfg.som { Icone::Som } else { Icone::SomOff };
+            if linha_ajuste(
+                ui,
+                ic,
+                "Bipe ao ligar e desligar",
+                "Quando você usa a sua tecla",
+                cfg.som,
+            )
+            .clicked()
+            {
+                self.estado.mudar_config(|c| c.som = !c.som);
+            }
+            if linha_ajuste(
+                ui,
+                Icone::Ligar,
+                "Abrir com o Windows",
+                "Já começa aqui na bandeja",
+                cfg.iniciar_com_windows,
+            )
+            .clicked()
+            {
+                self.estado
+                    .mudar_config(|c| c.iniciar_com_windows = !c.iniciar_com_windows);
+            }
+        });
+        ui.add_space(ESPACO);
+        let largura = ui.available_width();
+        if botao_grande(ui, "Ver o guia de novo", Icone::Repetir, largura).clicked() {
+            self.tela = Tela::Guia(guia::Guia::new());
+        }
+    }
+
+    fn principal(
+        &mut self,
+        ui: &mut egui::Ui,
+        cfg: &crate::config::Config,
+        vivo: &crate::estado::Vivo,
+    ) {
         let ctx = ui.ctx().clone();
 
         // ── Topo: microfone grande, título e fechar ──────────────────────────
@@ -238,8 +329,10 @@ impl Janela {
                 self.estado.mudar_config(|c| c.modo = prox);
             }
             ui.add_space(4.0);
-            let (normal, forte) = titulo_estado(&cfg, &vivo);
-            titulo(ui, &normal, &forte);
+            let (normal, forte) = titulo_estado(cfg, vivo);
+            // Sobra o espaço dos dois botões redondos da direita.
+            let max = ui.available_width() - 2.0 * BOTAO - 2.0 * ESPACO;
+            titulo_ajustado(ui, &normal, &forte, max);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if botao_redondo(
                     ui,
@@ -251,6 +344,9 @@ impl Janela {
                 .clicked()
                 {
                     self.fechar(&ctx);
+                }
+                if botao_redondo(ui, Icone::Ajustes, CINZA, TEXTO, "Ajustes").clicked() {
+                    self.tela = Tela::Ajustes;
                 }
             });
         });
@@ -299,6 +395,14 @@ impl Janela {
                         nome_modo(m),
                         cfg.modo == m,
                     )
+                    .on_hover_ui(|ui| {
+                        // O desenho do modo: sua tecla em cima, microfone embaixo.
+                        let (r, _) =
+                            ui.allocate_exact_size(vec2(220.0, 56.0), egui::Sense::hover());
+                        let tempo = ui.input(|i| i.time) as f32;
+                        ilustracoes::diagrama_modo(ui, r, m, tempo, false);
+                        ui.ctx().request_repaint_after(Duration::from_millis(33));
+                    })
                     .clicked()
                         && cfg.modo != m
                     {
@@ -415,48 +519,6 @@ impl Janela {
                     }
                 });
             });
-            ui.add_space(ESPACO + 4.0);
-            ui.horizontal(|ui| {
-                let l = (ui.available_width() - 2.0 * ESPACO) / 3.0;
-                if chip(
-                    ui,
-                    Icone::Controle,
-                    "Só no LoL",
-                    cfg.so_no_lol,
-                    l,
-                    "Só aperta a tecla com a partida na frente",
-                )
-                .clicked()
-                {
-                    self.estado.mudar_config(|c| c.so_no_lol = !c.so_no_lol);
-                }
-                let ic = if cfg.som { Icone::Som } else { Icone::SomOff };
-                if chip(
-                    ui,
-                    ic,
-                    "Som",
-                    cfg.som,
-                    l,
-                    "Bipe ao abrir e fechar pela sua tecla",
-                )
-                .clicked()
-                {
-                    self.estado.mudar_config(|c| c.som = !c.som);
-                }
-                if chip(
-                    ui,
-                    Icone::Ligar,
-                    "Iniciar",
-                    cfg.iniciar_com_windows,
-                    l,
-                    "Abrir junto com o Windows",
-                )
-                .clicked()
-                {
-                    self.estado
-                        .mudar_config(|c| c.iniciar_com_windows = !c.iniciar_com_windows);
-                }
-            });
         });
     }
 }
@@ -480,7 +542,7 @@ fn titulo_estado(cfg: &crate::config::Config, v: &crate::estado::Vivo) -> (Strin
     if v.apertada {
         ("Mic ".into(), "aberto".into())
     } else if v.quer_falar && cfg.so_no_lol && !v.lol_na_frente {
-        ("Esperando o ".into(), "LoL".into())
+        ("Fora do ".into(), "LoL".into())
     } else {
         ("Mic ".into(), "fechado".into())
     }

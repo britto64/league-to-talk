@@ -28,6 +28,8 @@ cargo test --workspace          # 32 testes de unidade
 testes/wine-app.sh              # 13 conferências: os 4 modos contra um "LoL falso"
 testes/wine-ui.sh               # janela, bandeja, menu, --sair
 testes/wine-atalho.sh           # botão ▶ (gravar o atalho no LoL)
+testes/wine-guia.sh             # o guia da primeira vez, com o LoL falso aberto
+testes/guia-linux.sh            # prints de cada passo do guia (versão Linux)
 testes/medir.sh                 # CPU, memória, bipe
 ```
 

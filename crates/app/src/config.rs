@@ -22,6 +22,8 @@ pub struct Config {
     pub voz: AjustesVoz,
     /// Nome do microfone; `None` = o padrão do Windows.
     pub microfone: Option<String>,
+    /// Já passou pelo guia da primeira vez.
+    pub configurado: bool,
 }
 
 impl Default for Config {
@@ -35,6 +37,7 @@ impl Default for Config {
             iniciar_com_windows: false,
             voz: AjustesVoz::default(),
             microfone: None,
+            configurado: false,
         }
     }
 }

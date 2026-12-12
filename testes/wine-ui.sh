@@ -4,6 +4,7 @@ set -uo pipefail
 source "$(dirname "$0")/ambiente.sh"
 APP="$EX/voz-lol.exe"
 export VOZLOL_PASTA="$SAIDA/config-ui"; rm -rf "$VOZLOL_PASTA"; mkdir -p "$VOZLOL_PASTA"
+echo '{"configurado":true}' > "$VOZLOL_PASTA/config.json"
 export VOZLOL_AUDIO_ARQUIVO="$(winepath -w "$FALA" 2>/dev/null)"
 cfg() { python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); print(eval(sys.argv[2]))" "$VOZLOL_PASTA/config.json" "$1" 2>/dev/null; }
 janela() { "$XT" janelas | grep "Voz LoL" | head -1 | awk '{print $2}'; }
@@ -23,7 +24,7 @@ pos; "$XT" print "$SAIDA/w2-voz.png"
 
 # Pílula da sua tecla: clicar e apertar V.
 J=$(janela); ALT=$(echo "$J" | sed 's/^[0-9]*x\([0-9]*\)+.*/\1/')
-"$XT" clicar $((WX+80)) $((WY+ALT-114)); sleep 0.8
+"$XT" clicar $((WX+80)) $((WY+ALT-50)); sleep 0.8
 "$XT" print "$SAIDA/w3-capturando.png"
 "$XT" tecla 55 toca; sleep 1
 echo "tecla_sua depois de apertar V: $(cfg "d['tecla_sua']")"

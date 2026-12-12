@@ -24,7 +24,7 @@ echo "bipes tocados: $(grep -ci 'PlaySound' "$SAIDA/medir-app.log") chamada(s) n
 grep -i 'PlaySound' "$SAIDA/medir-app.log" | head -2 | cut -c1-120
 wine "$APP" --sair; sleep 2
 
-echo '{"modo":"Voz"}' > "$VOZLOL_PASTA/config.json"
+echo '{"modo":"Voz","configurado":true}' > "$VOZLOL_PASTA/config.json"
 VOZLOL_AUDIO_ARQUIVO="$(winepath -w "$FALA")" wine "$APP" --bandeja > /dev/null 2>&1 &
 sleep 5
 medir "modo voz com filtro de ruído (ouvindo fala)" 10

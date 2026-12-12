@@ -12,16 +12,16 @@ na bandeja do Windows.
 COMO LIGAR (uma vez só)
 -----------------------
 
-1. Abra o voz-lol.exe. A janela aparece perto do relógio.
-2. No Voz LoL, aperte o botão ▶ (do lado do F13). Você tem 5 segundos.
-3. Volte para o LoL, abra Configurações > Atalhos (ou Som), ache o "apertar
-   para falar" do chat de voz e clique no campo do atalho. Quando os
-   5 segundos acabarem, o Voz LoL "aperta" a F13 e o LoL grava esse atalho.
-   A F13 não existe no seu teclado, então nunca vai atrapalhar no jogo.
-   (Se o LoL não aceitar a F13: clique na pílula "F13" no Voz LoL, aperte
-   outra tecla que você nunca usa e repita os passos 2 e 3.)
-4. No Voz LoL, a pílula "Mouse 4" é a SUA tecla, a que você aperta de verdade.
-   Clique nela e aperte a tecla ou o botão do mouse que quiser.
+Na primeira vez, o Voz LoL abre um guia de 5 passos com desenhos:
+como funciona, a sua tecla, o que fazer no LoL, o seu modo e onde ele fica.
+Siga o guia. Para ver de novo: engrenagem (no alto) > "Ver o guia de novo".
+
+O passo do LoL, resumido: aperte "Enviar F13" no guia, volte para o LoL,
+abra as configurações, clique no campo do "apertar para falar" do chat de
+voz e espere. Quando a contagem acabar, o Voz LoL "aperta" a F13 e o LoL
+grava esse atalho. A F13 não existe no seu teclado, então nunca atrapalha.
+Se o LoL não aceitar a F13, toque em "Tecla no LoL: F13" e aperte outra
+tecla que você nunca usa.
 
 
 OS QUATRO MODOS
@@ -34,9 +34,10 @@ Pela voz           abre quando você fala. Arraste a linha do medidor até
                    logo abaixo do volume da sua voz. "Filtro" ignora teclado
                    e mouse. Segurar a sua tecla também cala.
 
-"Só no LoL" (ligado): a tecla só é apertada com a partida na frente.
-"Som": bipe curto ao abrir e fechar pela sua tecla.
-"Iniciar": abre junto com o Windows, já na bandeja.
+Na engrenagem (Ajustes):
+  Só durante a partida   fora do LoL, nada é apertado (deixe ligado).
+  Bipe                   som curto ao ligar e desligar pela sua tecla.
+  Abrir com o Windows    já começa na bandeja quando o PC liga.
 
 Clique no ícone da bandeja para abrir ou fechar a janela. Botão direito:
 trocar de modo ou sair.

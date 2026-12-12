@@ -18,7 +18,7 @@ confere() { # nome esperado obtido
 }
 abrir_app() { # modo [extra]
   mkdir -p "$VOZLOL_PASTA"
-  echo "{\"modo\":\"$1\",\"som\":false}" > "$VOZLOL_PASTA/config.json"
+  echo "{\"modo\":\"$1\",\"som\":false,\"configurado\":true}" > "$VOZLOL_PASTA/config.json"
   wine "$APP" --bandeja > "$SAIDA/app-$1.log" 2>&1 &
   sleep 3
 }
