@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use std::time::Duration;
 
 mod detector;
-pub use detector::{AjustesVoz, DetectorVoz};
+pub use detector::{AjustesVoz, DB_MAX, DB_MIN, DetectorVoz};
 
 /// Como a sua tecla controla o microfone.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]

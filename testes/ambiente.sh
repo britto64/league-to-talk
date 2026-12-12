@@ -14,7 +14,21 @@ Xvfb :77 -screen 0 1280x800x24 -nolisten tcp >/dev/null 2>&1 &
 XVFB_PID=$!
 sleep 1
 parar_tudo() {
+  pkill -x voz-lol.exe 2>/dev/null; pkill -x lol_falso.exe 2>/dev/null
   wineserver -k 2>/dev/null || true
   kill "$XVFB_PID" 2>/dev/null || true
 }
 trap parar_tudo EXIT
+
+# Fala sintética para o modo de voz: silêncio, frase, pausa longa, frase, silêncio.
+FALA="$SAIDA/fala.wav"
+if [ ! -f "$FALA" ]; then
+  espeak-ng -v pt-br -s 150 -w "$SAIDA/frase.wav" "vamos no dragão agora, eu vou na frente" 2>/dev/null
+  python3 -I - "$SAIDA/frase.wav" "$FALA" <<'PY'
+import sys, wave
+src = wave.open(sys.argv[1]); p = src.getparams(); frase = src.readframes(p.nframes)
+silencio = lambda s: b"\0\0" * int(p.framerate * s)
+out = wave.open(sys.argv[2], "wb"); out.setparams(p)
+out.writeframes(silencio(1.5) + frase + silencio(2.5) + frase + silencio(3.0)); out.close()
+PY
+fi

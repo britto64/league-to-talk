@@ -1,11 +1,35 @@
 [package]
 name = "voz-lol"
-version = "0.1.0"
-edition = "2024"
+version.workspace = true
+edition.workspace = true
+description = "Segura a tecla de apertar para falar do LoL por você."
 
 [dependencies]
-eframe = { version = "0.38.0", default-features = false, features = ["glow", "default_fonts"] }
-egui_extras = { version = "0.38.0", features = ["svg"] }
-resvg = "0.51.0"
-serde = { version = "1.0.230", features = ["derive"] }
-serde_json = "1.0.157"
+nucleo = { path = "../nucleo" }
+audio = { path = "../audio" }
+teclas = { path = "../teclas" }
+eframe = { version = "0.38.0", default-features = false, features = ["glow", "default_fonts", "x11"] }
+egui = "0.38.0"
+egui_extras = { version = "0.38.0", default-features = false, features = ["svg"] }
+resvg = { version = "0.50", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+raw-window-handle = "0.6"
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Media_Audio",
+    "Win32_System_LibraryLoader",
+    "Win32_Security",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[lints]
+workspace = true
